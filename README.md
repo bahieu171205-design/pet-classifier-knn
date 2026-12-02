@@ -60,6 +60,8 @@ Nhận xét:
 - **Egyptian Mau** hay bị nhầm thành Pug/Samoyed/Bombay; **Sphynx** hay bị nhầm thành Samoyed và Egyptian Mau. Nét phân biệt của Mau là đốm, tức kết cấu, không nằm trong đặc trưng màu hay hình dạng.
 - **Pug** có precision thấp (~53%): nhiều ảnh của giống khác bị đoán là Pug. Mask của Pug thường không đầy đủ (chỉ lấy được mặt) nên đặc trưng Pug trải rộng.
 
+Một phần ảnh test đoán sai (cùng `seed=42`, overlay mask xanh) nằm ở [`docs/error_gallery.png`](docs/error_gallery.png); từng dòng test ở [`docs/test_predictions.csv`](docs/test_predictions.csv).
+
 ### Đóng góp của từng nhóm đặc trưng
 
 Cùng quy trình trên, 10 seed:
@@ -214,7 +216,7 @@ Script sẽ:
 1. trích đặc trưng cho 1.000 ảnh, chạy song song trên nhiều nhân CPU (lần đầu mất khoảng 1 phút), lưu vào `features_cache.npz`
 2. với `seed=42`: in bảng accuracy cross-validation theo khoảng cách × $k$, cặp được chọn, accuracy trên test, ma trận nhầm lẫn, precision / recall / F1 theo lớp
 3. lặp quy trình với seed 0–9, in accuracy test của từng lần, trung bình ± độ lệch chuẩn và các cấu hình đã được chọn
-4. ghi `docs/evaluation_summary.json` và cập nhật `docs/accuracy_k.png`, `docs/confusion_matrix.png`
+4. ghi `docs/evaluation_summary.json`, cập nhật `docs/accuracy_k.png` / `docs/confusion_matrix.png`, CSV từng ảnh test và gallery ảnh đoán sai
 
 Tùy chọn:
 
@@ -224,7 +226,7 @@ Tùy chọn:
 | `--folds` | `5` | số fold cross-validation |
 | `--repeats` | `10` | số lần lặp với seed khác nhau; `0` để bỏ qua |
 | `--features` | `color,geometry` | nhóm đặc trưng, chọn trong `color`, `geometry`, `hu` |
-| `--export-dir` | `docs` | thư mục xuất JSON + biểu đồ; `""` để bỏ |
+| `--export-dir` | `docs` | thư mục xuất JSON, biểu đồ, CSV dự đoán và gallery lỗi; `""` để bỏ |
 
 Ví dụ so sánh khi thêm lại Hu moments:
 

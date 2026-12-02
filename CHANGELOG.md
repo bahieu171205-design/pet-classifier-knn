@@ -19,6 +19,17 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-02 — Gallery ảnh test đoán sai
+
+Issue [#11](https://github.com/imxyanua/pet-classifier-knn/issues/11).
+
+**Thêm**
+- `evaluate.py` ghi `docs/test_predictions.csv`: từng ảnh test của seed chi tiết (đường dẫn, nhãn thật/đoán, khoảng cách láng giềng gần nhất).
+- `docs/error_gallery.png`: tối đa 16 ảnh sai, overlay mask GrabCut, ưu tiên các cặp nhầm lẫn đã phân tích (Mau→Pug, Sphynx→Samoyed/Mau, giống khác→Pug).
+- Cấu hình gallery = `(metric, vote, k)` do CV chọn trên train; không chọn $k$ trên test.
+
+Không đổi accuracy nhận dạng.
+
 ## 2026-11-23 — App láng giềng + xuất đánh giá
 
 PR [#10](https://github.com/imxyanua/pet-classifier-knn/pull/10).
