@@ -38,3 +38,22 @@ METRIC_LABELS = {
     "Chi-square": "chi_square",
 }
 VOTE_LABELS = {"Đều": "uniform", "Theo khoảng cách": "distance"}
+
+# Cấu hình CV seed=42 trong docs/evaluation_summary.json; đổi JSON thì cập nhật cho khớp.
+DEFAULT_METRIC = "manhattan"
+DEFAULT_VOTE = "distance"
+DEFAULT_K = 19
+
+
+def display_name(mapping, value):
+    for label, key in mapping.items():
+        if key == value:
+            return label
+    raise KeyError(value)
+
+
+def snap_k(value, choices=None):
+    """Làm tròn k về giá trị gần nhất trong lưới khảo sát (hòa thì lấy k nhỏ hơn)."""
+    choices = list(K_CHOICES if choices is None else choices)
+    target = int(round(float(value)))
+    return min(choices, key=lambda k: (abs(k - target), k))
