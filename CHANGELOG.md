@@ -22,6 +22,8 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-03 — Bật LBP mặc định
 
+PR [#26](https://github.com/imxyanua/pet-classifier-knn/pull/26).
+
 **Thay đổi**
 - `DEFAULT_FEATURE_GROUPS = color, geometry, texture` (70 chiều); GUI checkbox LBP mặc định bật; $k=15$.
 - Accuracy chính thức **75.1% ± 2.3** (trước 67.1% ± 1.7). `seed=42`: 74.0%, 52/200 sai.
