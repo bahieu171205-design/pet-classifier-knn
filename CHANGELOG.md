@@ -20,6 +20,11 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — Mở ảnh trên luồng nền
+
+**Sửa**
+- Mở ảnh / ảnh mẫu chạy GrabCut trên luồng nền; cửa sổ không đơ khi chọn file.
+
 ## 2026-12-03 — Bật LBP mặc định
 
 PR [#26](https://github.com/imxyanua/pet-classifier-knn/pull/26).

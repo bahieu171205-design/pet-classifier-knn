@@ -648,20 +648,41 @@ class PetClassifierApp(ctk.CTk):
         self._load_image_path(path)
 
     def _load_image_path(self, path):
+        if self.predict_running:
+            return
+        self.predict_running = True
+        self._set_predict_busy(True)
+        self._set_status(f"Đang phân đoạn {os.path.basename(path)}…")
+        threading.Thread(target=self._load_image_worker, args=(path,), daemon=True).start()
+
+    def _load_image_worker(self, path):
         try:
             bgr = load_bgr(path)
             _processed, mask = segment_pet(bgr)
             orig_vis, preview = display_views(bgr, mask)
-            self.current_path = path
-            self._show_bgr(self.orig_label, orig_vis, "orig")
-            self._show_bgr(self.seg_label, preview, "seg")
-            self.result_title.configure(text=os.path.basename(path), text_color=TEXT)
-            self.result_meta.configure(text="Nhấn Nhận dạng để dự đoán giống.")
-            self._reset_vote_bars()
-            self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
-            self._set_status(f"Đã mở {os.path.basename(path)}")
+            payload = {"path": path, "orig": orig_vis, "preview": preview}
+            self.after(0, lambda p=payload: self._load_image_done(p))
         except Exception as exc:
-            messagebox.showerror("Lỗi ảnh", str(exc))
+            self.after(0, lambda e=exc: self._load_image_fail(e))
+
+    def _load_image_done(self, payload):
+        path = payload["path"]
+        self.current_path = path
+        self._show_bgr(self.orig_label, payload["orig"], "orig")
+        self._show_bgr(self.seg_label, payload["preview"], "seg")
+        self.result_title.configure(text=os.path.basename(path), text_color=TEXT)
+        self.result_meta.configure(text="Nhấn Nhận dạng để dự đoán giống.")
+        self._reset_vote_bars()
+        self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
+        self.predict_running = False
+        self._set_predict_busy(False)
+        self._set_status(f"Đã mở {os.path.basename(path)}")
+
+    def _load_image_fail(self, exc):
+        self.predict_running = False
+        self._set_predict_busy(False)
+        self._set_status("Mở ảnh thất bại.")
+        messagebox.showerror("Lỗi ảnh", str(exc))
 
     def predict_current(self):
         if self.predict_running:
