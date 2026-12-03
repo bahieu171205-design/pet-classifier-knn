@@ -1,53 +1,54 @@
 {
   "features": [
     "color",
-    "geometry"
+    "geometry",
+    "texture"
   ],
-  "n_dims": 60,
+  "n_dims": 70,
   "detailed_seed": {
     "seed": 42,
     "metric": "manhattan",
     "vote": "distance",
-    "k": 19,
-    "cv_acc": 0.655,
-    "test_acc": 0.68,
+    "k": 15,
+    "cv_acc": 0.75625,
+    "test_acc": 0.74,
     "n_train": 800,
     "n_test": 200,
     "confusion_matrix": [
       [
-        28,
-        7,
+        31,
         3,
-        1,
+        2,
+        3,
         1
       ],
       [
-        5,
-        29,
-        1,
         4,
+        33,
+        2,
+        0,
         1
       ],
       [
         5,
-        1,
+        0,
         32,
         1,
-        1
-      ],
-      [
-        7,
-        4,
-        3,
-        24,
         2
       ],
       [
-        3,
+        5,
+        2,
+        5,
+        26,
+        2
+      ],
+      [
+        2,
         8,
         0,
-        6,
-        23
+        4,
+        26
       ]
     ],
     "classes": [
@@ -63,193 +64,193 @@
       "metric": "euclidean",
       "vote": "uniform",
       "k": 1,
-      "cv_acc": 0.5850000000000001
+      "cv_acc": 0.6625
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 3,
-      "cv_acc": 0.5925
+      "cv_acc": 0.6912499999999999
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 5,
-      "cv_acc": 0.5974999999999999
+      "cv_acc": 0.6975000000000001
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 7,
-      "cv_acc": 0.6075
+      "cv_acc": 0.705
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 9,
-      "cv_acc": 0.61375
+      "cv_acc": 0.7025
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 11,
-      "cv_acc": 0.61
+      "cv_acc": 0.70125
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 13,
-      "cv_acc": 0.61875
+      "cv_acc": 0.7150000000000001
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 15,
-      "cv_acc": 0.62625
+      "cv_acc": 0.7125
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 19,
-      "cv_acc": 0.61875
+      "cv_acc": 0.7
     },
     {
       "metric": "euclidean",
       "vote": "uniform",
       "k": 25,
-      "cv_acc": 0.5987500000000001
+      "cv_acc": 0.7075000000000001
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 1,
-      "cv_acc": 0.6
+      "cv_acc": 0.68625
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 3,
-      "cv_acc": 0.60875
+      "cv_acc": 0.7175
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 5,
-      "cv_acc": 0.6112500000000001
+      "cv_acc": 0.725
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 7,
-      "cv_acc": 0.635
+      "cv_acc": 0.7225
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 9,
-      "cv_acc": 0.6275000000000001
+      "cv_acc": 0.72875
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 11,
-      "cv_acc": 0.6175
+      "cv_acc": 0.7474999999999999
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 13,
-      "cv_acc": 0.6174999999999999
+      "cv_acc": 0.74
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 15,
-      "cv_acc": 0.6299999999999999
+      "cv_acc": 0.75125
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 19,
-      "cv_acc": 0.6412500000000001
+      "cv_acc": 0.7275
     },
     {
       "metric": "manhattan",
       "vote": "uniform",
       "k": 25,
-      "cv_acc": 0.63
+      "cv_acc": 0.73
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 1,
-      "cv_acc": 0.5850000000000001
+      "cv_acc": 0.675
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 3,
-      "cv_acc": 0.6137499999999999
+      "cv_acc": 0.70125
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 5,
-      "cv_acc": 0.60375
+      "cv_acc": 0.6987500000000001
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 7,
-      "cv_acc": 0.615
+      "cv_acc": 0.7075
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 9,
-      "cv_acc": 0.6175
+      "cv_acc": 0.7137499999999999
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 11,
-      "cv_acc": 0.61875
+      "cv_acc": 0.7050000000000001
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 13,
-      "cv_acc": 0.5987500000000001
+      "cv_acc": 0.70875
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 15,
-      "cv_acc": 0.6
+      "cv_acc": 0.70375
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 19,
-      "cv_acc": 0.60875
+      "cv_acc": 0.7100000000000001
     },
     {
       "metric": "cosine",
       "vote": "uniform",
       "k": 25,
-      "cv_acc": 0.60375
+      "cv_acc": 0.7025
     },
     {
       "metric": "chi_square",
       "vote": "uniform",
       "k": 1,
-      "cv_acc": 0.51875
+      "cv_acc": 0.5225
     },
     {
       "metric": "chi_square",
       "vote": "uniform",
       "k": 3,
-      "cv_acc": 0.54375
+      "cv_acc": 0.55
     },
     {
       "metric": "chi_square",
@@ -261,302 +262,308 @@
       "metric": "chi_square",
       "vote": "uniform",
       "k": 7,
-      "cv_acc": 0.5537500000000001
+      "cv_acc": 0.5587500000000001
     },
     {
       "metric": "chi_square",
       "vote": "uniform",
       "k": 9,
-      "cv_acc": 0.575
+      "cv_acc": 0.5825
     },
     {
       "metric": "chi_square",
       "vote": "uniform",
       "k": 11,
-      "cv_acc": 0.58875
+      "cv_acc": 0.5937500000000001
     },
     {
       "metric": "chi_square",
       "vote": "uniform",
       "k": 13,
-      "cv_acc": 0.5900000000000001
-    },
-    {
-      "metric": "chi_square",
-      "vote": "uniform",
-      "k": 15,
-      "cv_acc": 0.59875
-    },
-    {
-      "metric": "chi_square",
-      "vote": "uniform",
-      "k": 19,
-      "cv_acc": 0.59625
-    },
-    {
-      "metric": "chi_square",
-      "vote": "uniform",
-      "k": 25,
-      "cv_acc": 0.6025
-    },
-    {
-      "metric": "euclidean",
-      "vote": "distance",
-      "k": 1,
-      "cv_acc": 0.5850000000000001
-    },
-    {
-      "metric": "euclidean",
-      "vote": "distance",
-      "k": 3,
       "cv_acc": 0.5962500000000001
     },
     {
+      "metric": "chi_square",
+      "vote": "uniform",
+      "k": 15,
+      "cv_acc": 0.60375
+    },
+    {
+      "metric": "chi_square",
+      "vote": "uniform",
+      "k": 19,
+      "cv_acc": 0.6012500000000001
+    },
+    {
+      "metric": "chi_square",
+      "vote": "uniform",
+      "k": 25,
+      "cv_acc": 0.60375
+    },
+    {
+      "metric": "euclidean",
+      "vote": "distance",
+      "k": 1,
+      "cv_acc": 0.6625
+    },
+    {
+      "metric": "euclidean",
+      "vote": "distance",
+      "k": 3,
+      "cv_acc": 0.6975
+    },
+    {
       "metric": "euclidean",
       "vote": "distance",
       "k": 5,
-      "cv_acc": 0.60625
+      "cv_acc": 0.7025
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 7,
-      "cv_acc": 0.6225
+      "cv_acc": 0.7162499999999999
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 9,
-      "cv_acc": 0.6275000000000001
+      "cv_acc": 0.71375
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 11,
-      "cv_acc": 0.62625
+      "cv_acc": 0.7150000000000001
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 13,
-      "cv_acc": 0.635
+      "cv_acc": 0.7224999999999999
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 15,
-      "cv_acc": 0.64
+      "cv_acc": 0.72
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 19,
-      "cv_acc": 0.63375
+      "cv_acc": 0.71
     },
     {
       "metric": "euclidean",
       "vote": "distance",
       "k": 25,
-      "cv_acc": 0.6137499999999999
+      "cv_acc": 0.72125
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 1,
-      "cv_acc": 0.6
+      "cv_acc": 0.68625
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 3,
-      "cv_acc": 0.61125
+      "cv_acc": 0.72
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 5,
-      "cv_acc": 0.6225
+      "cv_acc": 0.73125
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 7,
-      "cv_acc": 0.64625
+      "cv_acc": 0.7300000000000001
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 9,
-      "cv_acc": 0.6425000000000001
+      "cv_acc": 0.7375
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 11,
-      "cv_acc": 0.6362500000000001
+      "cv_acc": 0.7537499999999999
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 13,
-      "cv_acc": 0.64
+      "cv_acc": 0.7474999999999999
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 15,
-      "cv_acc": 0.6475
+      "cv_acc": 0.75625
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 19,
-      "cv_acc": 0.655
+      "cv_acc": 0.7375
     },
     {
       "metric": "manhattan",
       "vote": "distance",
       "k": 25,
-      "cv_acc": 0.6487499999999999
+      "cv_acc": 0.74125
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 1,
-      "cv_acc": 0.5850000000000001
+      "cv_acc": 0.675
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 3,
-      "cv_acc": 0.61625
+      "cv_acc": 0.70375
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 5,
-      "cv_acc": 0.6125
+      "cv_acc": 0.70125
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 7,
-      "cv_acc": 0.63125
+      "cv_acc": 0.70875
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 9,
-      "cv_acc": 0.63125
+      "cv_acc": 0.7174999999999999
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 11,
-      "cv_acc": 0.63125
+      "cv_acc": 0.7150000000000001
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 13,
-      "cv_acc": 0.625
+      "cv_acc": 0.72
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 15,
-      "cv_acc": 0.6175
+      "cv_acc": 0.715
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 19,
-      "cv_acc": 0.625
+      "cv_acc": 0.72375
     },
     {
       "metric": "cosine",
       "vote": "distance",
       "k": 25,
-      "cv_acc": 0.62
+      "cv_acc": 0.71125
     },
     {
       "metric": "chi_square",
       "vote": "distance",
       "k": 1,
-      "cv_acc": 0.51875
+      "cv_acc": 0.5225
     },
     {
       "metric": "chi_square",
       "vote": "distance",
       "k": 3,
-      "cv_acc": 0.5475
+      "cv_acc": 0.55375
     },
     {
       "metric": "chi_square",
       "vote": "distance",
       "k": 5,
-      "cv_acc": 0.575
+      "cv_acc": 0.57375
     },
     {
       "metric": "chi_square",
       "vote": "distance",
       "k": 7,
-      "cv_acc": 0.5675000000000001
+      "cv_acc": 0.5725
     },
     {
       "metric": "chi_square",
       "vote": "distance",
       "k": 9,
-      "cv_acc": 0.58875
+      "cv_acc": 0.59375
     },
     {
       "metric": "chi_square",
       "vote": "distance",
       "k": 11,
-      "cv_acc": 0.6074999999999999
-    },
-    {
-      "metric": "chi_square",
-      "vote": "distance",
-      "k": 13,
-      "cv_acc": 0.60125
-    },
-    {
-      "metric": "chi_square",
-      "vote": "distance",
-      "k": 15,
-      "cv_acc": 0.61375
-    },
-    {
-      "metric": "chi_square",
-      "vote": "distance",
-      "k": 19,
       "cv_acc": 0.61
     },
     {
       "metric": "chi_square",
       "vote": "distance",
+      "k": 13,
+      "cv_acc": 0.6075
+    },
+    {
+      "metric": "chi_square",
+      "vote": "distance",
+      "k": 15,
+      "cv_acc": 0.61625
+    },
+    {
+      "metric": "chi_square",
+      "vote": "distance",
+      "k": 19,
+      "cv_acc": 0.6137499999999999
+    },
+    {
+      "metric": "chi_square",
+      "vote": "distance",
       "k": 25,
-      "cv_acc": 0.62125
+      "cv_acc": 0.6225
     }
   ],
   "repeats": {
-    "mean": 0.6705000000000001,
-    "std": 0.01680029761641143,
-    "min": 0.65,
-    "max": 0.71,
+    "mean": 0.7505000000000001,
+    "std": 0.02252221125911044,
+    "min": 0.71,
+    "max": 0.785,
     "chosen": [
       {
         "metric": "manhattan",
         "vote": "distance",
-        "k": 25,
-        "count": 5
+        "k": 11,
+        "count": 4
       },
       {
         "metric": "manhattan",
         "vote": "distance",
         "k": 19,
-        "count": 3
+        "count": 2
+      },
+      {
+        "metric": "manhattan",
+        "vote": "distance",
+        "k": 15,
+        "count": 2
       },
       {
         "metric": "manhattan",
@@ -567,7 +574,7 @@
       {
         "metric": "manhattan",
         "vote": "distance",
-        "k": 15,
+        "k": 9,
         "count": 1
       }
     ],
@@ -577,80 +584,80 @@
         "metric": "manhattan",
         "vote": "distance",
         "k": 19,
-        "cv_acc": 0.685,
-        "test_acc": 0.66
+        "cv_acc": 0.7575,
+        "test_acc": 0.745
       },
       {
         "seed": 1,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 25,
-        "cv_acc": 0.6825,
-        "test_acc": 0.665
+        "k": 15,
+        "cv_acc": 0.76625,
+        "test_acc": 0.71
       },
       {
         "seed": 2,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 25,
-        "cv_acc": 0.67,
-        "test_acc": 0.68
+        "k": 11,
+        "cv_acc": 0.75,
+        "test_acc": 0.785
       },
       {
         "seed": 3,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 13,
-        "cv_acc": 0.665,
-        "test_acc": 0.675
+        "k": 11,
+        "cv_acc": 0.75625,
+        "test_acc": 0.73
       },
       {
         "seed": 4,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 19,
-        "cv_acc": 0.6649999999999999,
-        "test_acc": 0.65
+        "k": 11,
+        "cv_acc": 0.7475,
+        "test_acc": 0.745
       },
       {
         "seed": 5,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 15,
-        "cv_acc": 0.6787500000000001,
-        "test_acc": 0.66
+        "k": 13,
+        "cv_acc": 0.7612500000000001,
+        "test_acc": 0.765
       },
       {
         "seed": 6,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 25,
-        "cv_acc": 0.6725,
-        "test_acc": 0.655
+        "k": 9,
+        "cv_acc": 0.75875,
+        "test_acc": 0.735
       },
       {
         "seed": 7,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 19,
-        "cv_acc": 0.6625,
-        "test_acc": 0.71
+        "k": 15,
+        "cv_acc": 0.74,
+        "test_acc": 0.775
       },
       {
         "seed": 8,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 25,
-        "cv_acc": 0.675,
-        "test_acc": 0.685
+        "k": 19,
+        "cv_acc": 0.7412500000000001,
+        "test_acc": 0.775
       },
       {
         "seed": 9,
         "metric": "manhattan",
         "vote": "distance",
-        "k": 25,
-        "cv_acc": 0.67875,
-        "test_acc": 0.665
+        "k": 11,
+        "cv_acc": 0.7475,
+        "test_acc": 0.74
       }
     ]
   }
