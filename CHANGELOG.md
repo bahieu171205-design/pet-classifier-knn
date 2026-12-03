@@ -21,7 +21,7 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-03 — App bật LBP thí nghiệm
 
-Issue [#22](https://github.com/imxyanua/pet-classifier-knn/issues/22).
+PR [#23](https://github.com/imxyanua/pet-classifier-knn/pull/23).
 
 **Thêm**
 - Checkbox **LBP kết cấu (thí nghiệm)** trên tab Nhận dạng (mặc định tắt). Bật thì nhận dạng và đánh giá dùng thêm 10 bin LBP; tắt lại không cần trích cache.
