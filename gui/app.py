@@ -175,13 +175,11 @@ class PetClassifierApp(ctk.CTk):
     def _build_predict_tab(self):
         tab = self.tab_predict
         tab.configure(fg_color=SURFACE)
-        tab.grid_columnconfigure(1, weight=1)
-        tab.grid_rowconfigure(0, weight=1)
 
         side = ctk.CTkScrollableFrame(
             tab, width=300, fg_color=BG, corner_radius=12, scrollbar_button_color=BORDER
         )
-        side.grid(row=0, column=0, sticky="nsw", padx=(6, 8), pady=8)
+        side.pack(side="left", fill="y", padx=(6, 8), pady=8)
 
         actions = ctk.CTkFrame(side, fg_color=SURFACE_2, corner_radius=12)
         actions.pack(fill="x", pady=(4, 10))
@@ -353,18 +351,17 @@ class PetClassifierApp(ctk.CTk):
         ctk.CTkFrame(result, fg_color="transparent", height=8).pack()
 
         images = ctk.CTkFrame(tab, fg_color="transparent")
-        images.grid(row=0, column=1, sticky="nsew", pady=8, padx=(0, 6))
-        images.grid_columnconfigure((0, 1), weight=1)
-        images.grid_rowconfigure(0, weight=1)
-        images.grid_rowconfigure(1, weight=0)
+        images.pack(side="left", fill="both", expand=True, pady=8, padx=(0, 6))
 
-        self.orig_frame, self.orig_label = self._image_card(images, "Ảnh gốc")
-        self.seg_frame, self.seg_label = self._image_card(images, "Đối tượng đã phân đoạn")
-        self.orig_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
-        self.seg_frame.grid(row=0, column=1, sticky="nsew")
+        pair = ctk.CTkFrame(images, fg_color="transparent")
+        pair.pack(side="top", fill="both", expand=True)
+        self.orig_frame, self.orig_label = self._image_card(pair, "Ảnh gốc")
+        self.seg_frame, self.seg_label = self._image_card(pair, "Đối tượng đã phân đoạn")
+        self.orig_frame.pack(side="left", fill="both", expand=True, padx=(0, 8))
+        self.seg_frame.pack(side="left", fill="both", expand=True)
 
         neighbors = ctk.CTkFrame(images, fg_color=SURFACE_2, corner_radius=12)
-        neighbors.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+        neighbors.pack(side="bottom", fill="x", pady=(8, 0))
         _section_label(neighbors, "Láng giềng gần nhất  ·  tập train").pack(
             anchor="w", padx=12, pady=(8, 4)
         )
@@ -407,14 +404,11 @@ class PetClassifierApp(ctk.CTk):
     def _build_eval_tab(self):
         tab = self.tab_eval
         tab.configure(fg_color=SURFACE)
-        tab.grid_columnconfigure(0, weight=1)
-        tab.grid_rowconfigure(0, weight=1)
 
         scroll = ctk.CTkScrollableFrame(
             tab, fg_color=SURFACE, corner_radius=0, scrollbar_button_color=BORDER
         )
-        scroll.grid(row=0, column=0, sticky="nsew", padx=4, pady=4)
-        scroll.grid_columnconfigure(0, weight=1)
+        scroll.pack(fill="both", expand=True, padx=8, pady=8)
 
         bar = ctk.CTkFrame(scroll, fg_color="transparent")
         bar.pack(fill="x", pady=(4, 8))

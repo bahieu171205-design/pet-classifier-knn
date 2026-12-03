@@ -26,6 +26,7 @@ PR [#27](https://github.com/imxyanua/pet-classifier-knn/pull/27).
 
 **Sửa**
 - Mở ảnh / ảnh mẫu chạy GrabCut trên luồng nền; cửa sổ không đơ khi chọn file.
+- Tab Nhận dạng / Đánh giá dùng `pack` (fill/expand) trong CTkTabview để khung không bị co và che biểu đồ.
 
 ## 2026-12-03 — Bật LBP mặc định
 
