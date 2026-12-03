@@ -102,6 +102,25 @@ def _distance_vote(neighbor_labels, neighbor_dists, eps=1e-8):
     return best_label
 
 
+def knn_vote_scores(neighbor_labels, neighbor_dists, classes, vote="distance", eps=1e-8):
+    """Điểm bỏ phiếu từng lớp, tổng = 1. Không gồm luật phá hòa; nhãn thắng vẫn do knn_predict_one."""
+    if vote not in VOTES:
+        raise ValueError(f"Cách vote không hỗ trợ: {vote}")
+    labels = np.asarray(neighbor_labels)
+    dists = np.asarray(neighbor_dists, dtype=np.float64)
+    scores = np.zeros(len(classes), dtype=np.float64)
+    weights = np.ones(len(labels), dtype=np.float64) if vote == "uniform" else 1.0 / (dists + eps)
+    index = {str(cls): i for i, cls in enumerate(classes)}
+    for lab, weight in zip(labels, weights):
+        i = index.get(str(lab))
+        if i is not None:
+            scores[i] += float(weight)
+    total = float(scores.sum())
+    if total > 0:
+        scores /= total
+    return scores
+
+
 def pairwise_distances(X_train, x, metric="euclidean", hist_mask=None):
     """Khoảng cách từ x tới mọi hàng X_train. chi_square = χ²(hist) + L1(phần còn lại)."""
     if metric == "chi_square":

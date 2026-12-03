@@ -39,6 +39,7 @@ from knn import (
     confusion_matrix,
     knn_predict_batch,
     knn_predict_one,
+    knn_vote_scores,
     stratified_split,
 )
 from knn.validation import prepare_features
@@ -154,7 +155,31 @@ class PetClassifierApp(ctk.CTk):
             side, text="Chưa có dự đoán", font=ctk.CTkFont(size=18, weight="bold")
         )
         self.result_title.pack(anchor="w", padx=14, pady=(8, 4))
-        self.neighbor_box = ctk.CTkTextbox(side, height=180)
+
+        vote_frame = ctk.CTkFrame(side, fg_color="transparent")
+        vote_frame.pack(fill="x", padx=14, pady=(0, 8))
+        ctk.CTkLabel(vote_frame, text="Điểm bỏ phiếu", anchor="w").pack(fill="x")
+        ctk.CTkLabel(
+            vote_frame,
+            text="Tổng phiếu = 1. Không phải xác suất đã hiệu chuẩn.",
+            text_color=("gray40", "gray70"),
+            font=ctk.CTkFont(size=11),
+            anchor="w",
+        ).pack(fill="x", pady=(0, 4))
+        self.vote_bars = []
+        for breed in SELECTED_BREEDS:
+            row = ctk.CTkFrame(vote_frame, fg_color="transparent")
+            row.pack(fill="x", pady=1)
+            name = ctk.CTkLabel(row, text=DISPLAY_NAMES[breed], width=88, anchor="w")
+            name.pack(side="left")
+            bar = ctk.CTkProgressBar(row, height=12)
+            bar.pack(side="left", fill="x", expand=True, padx=6)
+            pct = ctk.CTkLabel(row, text="—", width=36, anchor="e")
+            pct.pack(side="right")
+            self.vote_bars.append((breed, name, bar, pct))
+        self._reset_vote_bars()
+
+        self.neighbor_box = ctk.CTkTextbox(side, height=110)
         self.neighbor_box.pack(fill="both", expand=True, padx=14, pady=(0, 16))
         self.neighbor_box.insert("1.0", "Mở một ảnh rồi nhấn Nhận dạng.")
         self.neighbor_box.configure(state="disabled")
@@ -248,6 +273,25 @@ class PetClassifierApp(ctk.CTk):
         self.open_btn.configure(state=state)
         self.predict_btn.configure(state=state)
 
+    def _reset_vote_bars(self):
+        for _breed, name, bar, pct in self.vote_bars:
+            bar.set(0)
+            bar.configure(progress_color=("gray70", "gray45"))
+            name.configure(font=ctk.CTkFont(size=13))
+            pct.configure(text="—")
+
+    def _show_vote_scores(self, scores, winner):
+        for i, (breed, name, bar, pct) in enumerate(self.vote_bars):
+            value = float(scores[i])
+            bar.set(value)
+            pct.configure(text=f"{value * 100:.0f}%")
+            if breed == winner:
+                bar.configure(progress_color="#5ea1ff")
+                name.configure(font=ctk.CTkFont(size=13, weight="bold"))
+            else:
+                bar.configure(progress_color=("gray70", "gray45"))
+                name.configure(font=ctk.CTkFont(size=13))
+
     def _metric(self):
         return METRIC_LABELS[self.metric_seg.get()]
 
@@ -340,6 +384,8 @@ class PetClassifierApp(ctk.CTk):
             self._show_bgr(self.seg_label, overlay_mask(img, mask), "seg")
             self.result_title.configure(text=os.path.basename(path))
             self._set_textbox(self.neighbor_box, "Nhấn Nhận dạng để dự đoán giống.")
+            self._reset_vote_bars()
+            self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
             self._set_status(f"Đã mở {os.path.basename(path)}")
         except Exception as exc:
             messagebox.showerror("Lỗi ảnh", str(exc))
@@ -391,6 +437,7 @@ class PetClassifierApp(ctk.CTk):
                 vote=vote,
                 hist_mask=hist_mask,
             )
+            scores = knn_vote_scores(labels, dists, SELECTED_BREEDS, vote=vote)
             payload = {
                 "img": img,
                 "preview": preview,
@@ -398,6 +445,7 @@ class PetClassifierApp(ctk.CTk):
                 "dists": dists,
                 "labels": labels,
                 "nn": nn,
+                "scores": scores,
                 "k": k,
                 "metric_ui": metric_ui,
                 "vote_ui": vote_ui,
@@ -418,6 +466,7 @@ class PetClassifierApp(ctk.CTk):
         for i, (lab, dist) in enumerate(zip(payload["labels"], payload["dists"]), start=1):
             lines.append(f"{i}. {DISPLAY_NAMES.get(lab, lab):<16}  d = {dist:.3f}")
         self._set_textbox(self.neighbor_box, "\n".join(lines))
+        self._show_vote_scores(payload["scores"], pred)
         self._show_neighbor_thumbs(payload["nn"], payload["labels"], payload["dists"])
         self.predict_running = False
         self._set_predict_busy(False)

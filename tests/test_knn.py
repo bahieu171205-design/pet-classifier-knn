@@ -7,6 +7,7 @@ from knn import (
     confusion_matrix,
     cosine_distances,
     knn_predict_one,
+    knn_vote_scores,
     per_class_metrics,
     select_params,
     standardize_apply,
@@ -71,6 +72,35 @@ def test_distance_vote_prefers_closer_neighbor_class():
     weighted, _, _, _ = knn_predict_one(np.array([0.0]), X_train, y_train, k=3, vote="distance")
     assert uniform == "pug"
     assert weighted == "bombay"
+
+
+def test_vote_scores_uniform_all_same_class():
+    labels = np.array(["pug", "pug", "pug"])
+    dists = np.array([0.2, 0.4, 0.9])
+    classes = ["pug", "samoyed", "Bombay"]
+    scores = knn_vote_scores(labels, dists, classes, vote="uniform")
+    assert scores.sum() == pytest.approx(1.0)
+    assert scores[0] == pytest.approx(1.0)
+    assert scores[1] == pytest.approx(0.0)
+    assert scores[2] == pytest.approx(0.0)
+
+
+def test_vote_scores_distance_prefers_closer_class():
+    labels = np.array(["pug", "Bombay"])
+    dists = np.array([2.0, 0.5])
+    classes = ["pug", "samoyed", "Bombay"]
+    scores = knn_vote_scores(labels, dists, classes, vote="distance")
+    assert scores.sum() == pytest.approx(1.0)
+    assert scores[2] > scores[0]
+    assert scores[1] == pytest.approx(0.0)
+
+
+def test_vote_scores_follow_class_order_not_neighbor_order():
+    labels = np.array(["Bombay", "pug"])
+    dists = np.array([1.0, 1.0])
+    classes = ["pug", "samoyed", "Bombay"]
+    scores = knn_vote_scores(labels, dists, classes, vote="uniform")
+    assert scores == pytest.approx([0.5, 0.0, 0.5])
 
 
 def test_k_larger_than_train_set_is_clamped():

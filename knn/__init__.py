@@ -7,6 +7,7 @@ from .knn import (
     cosine_distances,
     knn_predict_batch,
     knn_predict_one,
+    knn_vote_scores,
     pairwise_distances,
     per_class_metrics,
     standardize_apply,
