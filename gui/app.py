@@ -14,11 +14,16 @@ from PIL import Image
 
 from config import (
     DEFAULT_FEATURE_GROUPS,
+    DEFAULT_K,
+    DEFAULT_METRIC,
+    DEFAULT_VOTE,
     DISPLAY_NAMES,
     K_CHOICES,
     METRIC_LABELS,
     SELECTED_BREEDS,
     VOTE_LABELS,
+    display_name,
+    snap_k,
 )
 from dataset import load_feature_cache, load_or_extract
 from features import (
@@ -73,6 +78,7 @@ class PetClassifierApp(ctk.CTk):
         self.current_path = None
         self.photo_refs = {}
         self.eval_running = False
+        self.predict_running = False
 
         self._build()
         self.after(200, self._try_load_cache)
@@ -113,16 +119,14 @@ class PetClassifierApp(ctk.CTk):
         side.grid(row=0, column=0, sticky="nsw", padx=(0, 12), pady=8)
         side.grid_propagate(False)
 
-        ctk.CTkButton(side, text="Mở ảnh…", command=self.open_image).pack(
-            fill="x", padx=14, pady=(16, 8)
-        )
-        ctk.CTkButton(side, text="Nhận dạng", command=self.predict_current).pack(
-            fill="x", padx=14, pady=(0, 14)
-        )
+        self.open_btn = ctk.CTkButton(side, text="Mở ảnh…", command=self.open_image)
+        self.open_btn.pack(fill="x", padx=14, pady=(16, 8))
+        self.predict_btn = ctk.CTkButton(side, text="Nhận dạng", command=self.predict_current)
+        self.predict_btn.pack(fill="x", padx=14, pady=(0, 14))
 
         ctk.CTkLabel(side, text="Số láng giềng k", anchor="w").pack(fill="x", padx=14)
-        self.k_var = ctk.IntVar(value=5)
-        self.k_label = ctk.CTkLabel(side, text="k = 5")
+        self.k_var = ctk.IntVar(value=DEFAULT_K)
+        self.k_label = ctk.CTkLabel(side, text=f"k = {DEFAULT_K}")
         self.k_label.pack(anchor="w", padx=14)
         self.k_slider = ctk.CTkSlider(
             side,
@@ -131,19 +135,19 @@ class PetClassifierApp(ctk.CTk):
             number_of_steps=max(K_CHOICES) - 1,
             command=self._on_k_change,
         )
-        self.k_slider.set(5)
+        self.k_slider.set(DEFAULT_K)
         self.k_slider.pack(fill="x", padx=14, pady=(0, 12))
 
         ctk.CTkLabel(side, text="Khoảng cách", anchor="w").pack(fill="x", padx=14)
         self.metric_seg = ctk.CTkSegmentedButton(
             side, values=list(METRIC_LABELS.keys())
         )
-        self.metric_seg.set("Manhattan")
+        self.metric_seg.set(display_name(METRIC_LABELS, DEFAULT_METRIC))
         self.metric_seg.pack(fill="x", padx=14, pady=(4, 8))
 
         ctk.CTkLabel(side, text="Vote", anchor="w").pack(fill="x", padx=14)
         self.vote_seg = ctk.CTkSegmentedButton(side, values=list(VOTE_LABELS.keys()))
-        self.vote_seg.set("Theo khoảng cách")
+        self.vote_seg.set(display_name(VOTE_LABELS, DEFAULT_VOTE))
         self.vote_seg.pack(fill="x", padx=14, pady=(4, 16))
 
         self.result_title = ctk.CTkLabel(
@@ -232,9 +236,17 @@ class PetClassifierApp(ctk.CTk):
         self.cm_canvas = None
 
     def _on_k_change(self, value):
-        k = max(1, int(round(float(value))))
-        self.k_var.set(k)
-        self.k_label.configure(text=f"k = {k}")
+        k = snap_k(value)
+        if self.k_var.get() != k:
+            self.k_var.set(k)
+            self.k_label.configure(text=f"k = {k}")
+        if abs(float(self.k_slider.get()) - k) > 0.01:
+            self.k_slider.set(k)
+
+    def _set_predict_busy(self, busy):
+        state = "disabled" if busy else "normal"
+        self.open_btn.configure(state=state)
+        self.predict_btn.configure(state=state)
 
     def _metric(self):
         return METRIC_LABELS[self.metric_seg.get()]
@@ -312,6 +324,8 @@ class PetClassifierApp(ctk.CTk):
         self.train_idx, self.test_idx = stratified_split(y, test_ratio=0.2, seed=42)
 
     def open_image(self):
+        if self.predict_running:
+            return
         path = filedialog.askopenfilename(
             title="Chọn ảnh thú cưng",
             filetypes=[("Ảnh", "*.jpg *.jpeg *.png *.bmp"), ("Tất cả", "*.*")],
@@ -331,6 +345,8 @@ class PetClassifierApp(ctk.CTk):
             messagebox.showerror("Lỗi ảnh", str(exc))
 
     def predict_current(self):
+        if self.predict_running:
+            return
         if not self.current_path:
             messagebox.showinfo("Thiếu ảnh", "Hãy mở một ảnh trước.")
             return
@@ -340,39 +356,78 @@ class PetClassifierApp(ctk.CTk):
                 "Hãy vào tab Đánh giá và chạy trích đặc trưng trước.",
             )
             return
-        try:
-            vector, img, preview = features_and_preview(self.current_path)
-            self._show_bgr(self.orig_label, img, "orig")
-            self._show_bgr(self.seg_label, preview, "seg")
-            vector = select_feature_groups(vector, DEFAULT_FEATURE_GROUPS)
-            metric = self._metric()
-            vote = self._vote()
-            X_train, X_query, _, _ = prepare_features(
+        self.predict_running = True
+        self._set_predict_busy(True)
+        self._set_status("Đang phân đoạn / nhận dạng…")
+        threading.Thread(
+            target=self._predict_worker,
+            args=(
+                self.current_path,
+                self._metric(),
+                self._vote(),
+                int(self.k_var.get()),
                 self.X[self.train_idx],
-                vector[None, :],
-                metric,
+                self.y[self.train_idx],
                 self.hist_mask,
+                self.metric_seg.get(),
+                self.vote_seg.get(),
+            ),
+            daemon=True,
+        ).start()
+
+    def _predict_worker(self, path, metric, vote, k, X_train, y_train, hist_mask, metric_ui, vote_ui):
+        try:
+            vector, img, preview = features_and_preview(path)
+            vector = select_feature_groups(vector, DEFAULT_FEATURE_GROUPS)
+            X_std, X_query, _, _ = prepare_features(
+                X_train, vector[None, :], metric, hist_mask
             )
-            y_train = self.y[self.train_idx]
-            k = self.k_var.get()
             pred, dists, labels, nn = knn_predict_one(
                 X_query[0],
-                X_train,
+                X_std,
                 y_train,
                 k=k,
                 metric=metric,
                 vote=vote,
-                hist_mask=self.hist_mask,
+                hist_mask=hist_mask,
             )
-            self.result_title.configure(text=DISPLAY_NAMES.get(pred, pred))
-            lines = [f"k = {k} · {self.metric_seg.get()} · {self.vote_seg.get()}", ""]
-            for i, (lab, dist) in enumerate(zip(labels, dists), start=1):
-                lines.append(f"{i}. {DISPLAY_NAMES.get(lab, lab):<16}  d = {dist:.3f}")
-            self._set_textbox(self.neighbor_box, "\n".join(lines))
-            self._show_neighbor_thumbs(nn, labels, dists)
-            self._set_status(f"Dự đoán: {DISPLAY_NAMES.get(pred, pred)}")
+            payload = {
+                "img": img,
+                "preview": preview,
+                "pred": pred,
+                "dists": dists,
+                "labels": labels,
+                "nn": nn,
+                "k": k,
+                "metric_ui": metric_ui,
+                "vote_ui": vote_ui,
+            }
+            self.after(0, lambda p=payload: self._predict_done(p))
         except Exception as exc:
-            messagebox.showerror("Lỗi nhận dạng", str(exc))
+            self.after(0, lambda e=exc: self._predict_fail(e))
+
+    def _predict_done(self, payload):
+        self._show_bgr(self.orig_label, payload["img"], "orig")
+        self._show_bgr(self.seg_label, payload["preview"], "seg")
+        pred = payload["pred"]
+        self.result_title.configure(text=DISPLAY_NAMES.get(pred, pred))
+        lines = [
+            f"k = {payload['k']} · {payload['metric_ui']} · {payload['vote_ui']}",
+            "",
+        ]
+        for i, (lab, dist) in enumerate(zip(payload["labels"], payload["dists"]), start=1):
+            lines.append(f"{i}. {DISPLAY_NAMES.get(lab, lab):<16}  d = {dist:.3f}")
+        self._set_textbox(self.neighbor_box, "\n".join(lines))
+        self._show_neighbor_thumbs(payload["nn"], payload["labels"], payload["dists"])
+        self.predict_running = False
+        self._set_predict_busy(False)
+        self._set_status(f"Dự đoán: {DISPLAY_NAMES.get(pred, pred)}")
+
+    def _predict_fail(self, exc):
+        self.predict_running = False
+        self._set_predict_busy(False)
+        self._set_status("Nhận dạng thất bại.")
+        messagebox.showerror("Lỗi nhận dạng", str(exc))
 
     def start_evaluate(self, force=False):
         if self.eval_running:

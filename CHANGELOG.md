@@ -19,6 +19,16 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — App mặc định CV và nhận dạng trên luồng nền
+
+PR [#18](https://github.com/imxyanua/pet-classifier-knn/pull/18).
+
+**Thay đổi**
+- Mở app dùng \(k=19\), Manhattan, vote theo khoảng cách (CV `seed=42`); thanh \(k\) snap theo `K_CHOICES`.
+- **Nhận dạng** chạy trên luồng nền; disable Mở ảnh / Nhận dạng khi đang xử lý.
+
+Không đổi accuracy nhận dạng.
+
 ## 2026-12-02 — Gallery ảnh test đoán sai
 
 PR [#17](https://github.com/imxyanua/pet-classifier-knn/pull/17).
