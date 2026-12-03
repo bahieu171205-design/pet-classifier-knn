@@ -21,7 +21,7 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-03 — Điểm bỏ phiếu theo giống
 
-Issue [#13](https://github.com/imxyanua/pet-classifier-knn/issues/13).
+PR [#19](https://github.com/imxyanua/pet-classifier-knn/pull/19).
 
 **Thêm**
 - `knn_vote_scores`: phiếu đều hoặc \(1/(d+\varepsilon)\), chuẩn hoá tổng 1, thứ tự `SELECTED_BREEDS`.
