@@ -111,12 +111,22 @@ python evaluate.py --features color
 
 | Đặc trưng | Số chiều | Accuracy test (10 seed) |
 |---|---:|---:|
+| Màu + hình học + LBP | 70 | 75.1% ± 2.3 |
 | Màu + hình học + Hu | 67 | 66.6% ± 2.4 |
 | **Màu + hình học (mặc định)** | 60 | **67.1% ± 1.7** |
+| Chỉ LBP | 10 | 64.3% ± 3.1 |
 | Chỉ màu | 55 | 63.7% ± 2.5 |
 | Hình học + Hu | 12 | 32.4% ± 2.4 |
 | Chỉ hình học | 5 | 31.1% ± 3.5 |
 | Chỉ Hu moments | 7 | 29.3% ± 0.8 |
+
+LBP (thí nghiệm ngoài đề) đo bằng cùng protocol; JSON: [`texture_ablation.json`](texture_ablation.json), [`texture_only_ablation.json`](texture_only_ablation.json). Thêm LBP vào mặc định tăng **8.0 điểm**, vượt ngưỡng ~3 điểm ở [06](06-huong-cai-thien.md). Mặc định **vẫn màu + hình học** vì đề bắt hai nhóm đó; bật LBP khi demo:
+
+```bash
+python evaluate.py --features color,geometry,texture
+```
+
+`seed=42` với LBP: Manhattan, vote khoảng cách, $k=15$, test 74.0%. Egyptian Mau 26/40 (trước 24/40); Pug/Samoyed/Sphynx cũng tăng.
 
 Kết luận:
 

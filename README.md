@@ -69,13 +69,16 @@ Cùng quy trình trên, 10 seed:
 | Đặc trưng | Số chiều | Accuracy |
 |---|---:|---:|
 | Màu + hình học + Hu | 67 | 66.6% ± 2.4 |
+| Màu + hình học + LBP (thí nghiệm) | 70 | 75.1% ± 2.3 |
 | **Màu + hình học (mặc định)** | 60 | **67.1% ± 1.7** |
+| Chỉ LBP | 10 | 64.3% ± 3.1 |
 | Chỉ màu | 55 | 63.7% ± 2.5 |
 | Chỉ hình học | 5 | 31.1% ± 3.5 |
 | Chỉ Hu moments | 7 | 29.3% ± 0.8 |
 
 - **Màu mang phần lớn thông tin**, 5 đặc trưng hình học bổ sung thêm khoảng 1.7 điểm.
 - **Hu moments gần mức đoán bừa** khi dùng một mình. Thêm Hu vào mặc định hiện cho 66.6% ± 2.4 — chênh khoảng 1 điểm so với 65.4%, nằm trong độ dao động — nên mặc định vẫn bỏ Hu để vector gọn hơn.
+- **LBP** (kết cấu, ngoài đề) một mình đã 64.3%; cộng vào màu+hình học được 75.1% ± 2.3. Mặc định không bật vì đề bắt màu và hình dạng.
 
 ### Chất lượng phân đoạn
 
@@ -110,7 +113,7 @@ Năm giống này được chọn vì khác nhau rõ về màu và dáng, phù h
 
 ## Đặc trưng ảnh
 
-Mỗi ảnh được trích 67 chiều, chỉ tính trên các pixel thuộc mask đối tượng. Mặc định dùng 60 chiều đầu (màu + hình học).
+Mỗi ảnh được trích 77 chiều (cache), chỉ tính trên các pixel thuộc mask đối tượng. Mặc định dùng 60 chiều (màu + hình học); Hu 7 chiều và LBP 10 chiều tắt.
 
 **Màu (55 chiều), không gian HSV**
 
@@ -225,13 +228,13 @@ Tùy chọn:
 | `--seed` | `42` | seed chia train/test cho phần báo cáo chi tiết |
 | `--folds` | `5` | số fold cross-validation |
 | `--repeats` | `10` | số lần lặp với seed khác nhau; `0` để bỏ qua |
-| `--features` | `color,geometry` | nhóm đặc trưng, chọn trong `color`, `geometry`, `hu` |
+| `--features` | `color,geometry` | nhóm đặc trưng: `color`, `geometry`, `hu`, `texture` |
 | `--export-dir` | `docs` | thư mục xuất JSON, biểu đồ, CSV dự đoán và gallery lỗi; `""` để bỏ |
 
-Ví dụ so sánh khi thêm lại Hu moments:
+Ví dụ thí nghiệm LBP (kết cấu, ngoài đề):
 
 ```bash
-python evaluate.py --features color,geometry,hu
+python evaluate.py --features color,geometry,texture
 ```
 
 Những lần chạy sau dùng lại cache nên chỉ mất khoảng 30 giây. Xóa `features_cache.npz` nếu đã sửa code trích đặc trưng.

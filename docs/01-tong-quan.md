@@ -63,12 +63,12 @@ data/<giống>/*.jpg
    │  segment_pet         GrabCut (mask viền/tâm, 5 vòng) → morphology → giữ vùng lớn nhất
    ▼
 (ảnh 192px, mask nhị phân)
-   │  extract_features    màu HSV trong mask + hình dạng contour
+   │  extract_features    màu HSV + hình dạng + LBP (LBP không dùng mặc định)
    ▼
-vector 67 chiều
+vector 77 chiều
    │  load_or_extract     lặp 1.000 ảnh, lưu features_cache.npz
    ▼
-X (1000×67), y (1000)
+X (1000×77), y (1000)
    │  select_feature_groups   giữ màu + hình học → 1000×60
    │  stratified_split        800 train / 200 test, giữ tỷ lệ lớp
    ▼

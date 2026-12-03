@@ -7,8 +7,11 @@ from features.features import (
     COLOR_DIMS,
     GEOMETRY_DIMS,
     HU_DIMS,
+    TEXTURE_DIMS,
     extract_features,
     grabcut_init_mask,
+    histogram_mask,
+    lbp_uniform_hist,
 )
 from features.segmentation_eval import failure_type, mask_scores, split_samples
 
@@ -52,7 +55,7 @@ def test_split_samples_matches_stratified_split():
     assert split_samples(samples, "all") == samples
 
 
-TOTAL_DIMS = COLOR_DIMS + GEOMETRY_DIMS + HU_DIMS
+TOTAL_DIMS = COLOR_DIMS + GEOMETRY_DIMS + HU_DIMS + TEXTURE_DIMS
 
 
 def test_feature_groups_cover_the_vector_without_overlap():
@@ -94,10 +97,38 @@ def test_select_feature_groups_on_matrix_and_vector():
     assert selected.shape == (2, used)
     np.testing.assert_array_equal(selected[0], np.arange(used))
 
+    hu_start = COLOR_DIMS + GEOMETRY_DIMS
     vector = select_feature_groups(X[1], ["hu"])
-    np.testing.assert_array_equal(vector, X[1, used:TOTAL_DIMS])
+    np.testing.assert_array_equal(vector, X[1, hu_start : hu_start + HU_DIMS])
+
+    texture = select_feature_groups(X[0], ["texture"])
+    np.testing.assert_array_equal(texture, X[0, -TEXTURE_DIMS:])
 
 
 def test_select_feature_groups_rejects_unknown_group():
     with pytest.raises(ValueError):
         select_feature_groups(np.zeros(TOTAL_DIMS), ["shape"])
+
+
+def test_histogram_mask_marks_hsv_and_lbp_bins():
+    mask = histogram_mask(["color", "geometry", "texture"])
+    assert mask.shape == (COLOR_DIMS + GEOMETRY_DIMS + TEXTURE_DIMS,)
+    assert not mask[:7].any()
+    assert mask[7:COLOR_DIMS].all()
+    assert not mask[COLOR_DIMS : COLOR_DIMS + GEOMETRY_DIMS].any()
+    assert mask[-TEXTURE_DIMS:].all()
+
+
+def test_lbp_hist_sums_to_one_and_differs_for_spots():
+    flat = np.full((40, 40), 80, dtype=np.uint8)
+    spotted = np.full((40, 40), 80, dtype=np.uint8)
+    spotted[::4, ::4] = 200
+    mask = np.full((40, 40), 255, dtype=np.uint8)
+    hist_flat = lbp_uniform_hist(flat, mask)
+    hist_spot = lbp_uniform_hist(spotted, mask)
+    assert hist_flat.shape == (TEXTURE_DIMS,)
+    assert hist_flat.sum() == pytest.approx(1.0)
+    assert hist_spot.sum() == pytest.approx(1.0)
+    assert np.linalg.norm(hist_flat - hist_spot) > 0.05
+    # Ảnh phẳng: mọi láng giềng ≥ tâm → mã đều 8 bit 1.
+    assert hist_flat[8] == pytest.approx(1.0)
