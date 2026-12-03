@@ -287,6 +287,7 @@ Trên Windows có thể double-click `run-app.bat` (hoặc `run-eval.bat` để 
 - **Ảnh mẫu**: chọn một trong 5 giống (`assets/examples/`) để demo, không cần tìm trong `data/`
 - **Mở ảnh…**: chọn một ảnh bất kỳ; app hiển thị ảnh gốc và vùng đối tượng sau phân đoạn
 - thanh trượt **k**, chọn khoảng cách (Euclidean / Manhattan / Cosine / Chi-square) và kiểu vote
+- **LBP kết cấu (thí nghiệm)**: tắt mặc định (pipeline đề). Bật thì dùng thêm 10 bin LBP — 10 seed **75.1% ± 2.3**; tab Đánh giá dùng cùng cờ.
 - **Nhận dạng**: chạy trên luồng nền (cửa sổ không đơ); hiện giống dự đoán, **điểm bỏ phiếu** 5 giống (tổng = 1, không phải xác suất), danh sách k láng giềng kèm khoảng cách, và **ảnh** các láng giềng gần nhất (tối đa 8)
 
 **Tab Đánh giá**

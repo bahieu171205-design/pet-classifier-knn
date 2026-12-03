@@ -13,7 +13,6 @@ from matplotlib.figure import Figure
 from PIL import Image
 
 from config import (
-    DEFAULT_FEATURE_GROUPS,
     DEFAULT_K,
     DEFAULT_METRIC,
     DEFAULT_VOTE,
@@ -23,6 +22,7 @@ from config import (
     METRIC_LABELS,
     SELECTED_BREEDS,
     VOTE_LABELS,
+    active_feature_groups,
     display_name,
     example_path,
     snap_k,
@@ -72,6 +72,7 @@ class PetClassifierApp(ctk.CTk):
         self.geometry("1180x760")
         self.minsize(1020, 680)
 
+        self.X_full = None
         self.X = None
         self.y = None
         self.paths = None
@@ -159,7 +160,23 @@ class PetClassifierApp(ctk.CTk):
         ctk.CTkLabel(side, text="Vote", anchor="w").pack(fill="x", padx=14)
         self.vote_seg = ctk.CTkSegmentedButton(side, values=list(VOTE_LABELS.keys()))
         self.vote_seg.set(display_name(VOTE_LABELS, DEFAULT_VOTE))
-        self.vote_seg.pack(fill="x", padx=14, pady=(4, 16))
+        self.vote_seg.pack(fill="x", padx=14, pady=(4, 8))
+
+        self.texture_var = ctk.BooleanVar(value=False)
+        self.texture_check = ctk.CTkCheckBox(
+            side,
+            text="LBP kết cấu (thí nghiệm)",
+            variable=self.texture_var,
+            command=self._on_texture_toggle,
+        )
+        self.texture_check.pack(anchor="w", padx=14, pady=(0, 4))
+        ctk.CTkLabel(
+            side,
+            text="Ngoài đề. 10 seed: 75.1% ± 2.3 nếu bật.",
+            text_color=("gray40", "gray70"),
+            font=ctk.CTkFont(size=11),
+            anchor="w",
+        ).pack(fill="x", padx=14, pady=(0, 12))
 
         self.result_title = ctk.CTkLabel(
             side, text="Chưa có dự đoán", font=ctk.CTkFont(size=18, weight="bold")
@@ -283,6 +300,24 @@ class PetClassifierApp(ctk.CTk):
         self.open_btn.configure(state=state)
         self.predict_btn.configure(state=state)
         self.example_menu.configure(state=state)
+        self.texture_check.configure(state=state)
+
+    def _active_groups(self):
+        return active_feature_groups(use_texture=bool(self.texture_var.get()))
+
+    def _on_texture_toggle(self):
+        self._apply_feature_groups()
+        if self.X is None:
+            return
+        extra = " · LBP bật" if self.texture_var.get() else ""
+        self._set_status(f"Đặc trưng: {self.X.shape[1]} chiều{extra}")
+
+    def _apply_feature_groups(self):
+        if self.X_full is None:
+            return
+        groups = self._active_groups()
+        self.hist_mask = histogram_mask(groups)
+        self.X = select_feature_groups(self.X_full, groups)
 
     def _reset_vote_bars(self):
         for _breed, name, bar, pct in self.vote_bars:
@@ -373,10 +408,9 @@ class PetClassifierApp(ctk.CTk):
         )
 
     def _store_dataset(self, X, y, paths):
-        self.hist_mask = histogram_mask(DEFAULT_FEATURE_GROUPS)
-        X = select_feature_groups(X, DEFAULT_FEATURE_GROUPS)
-        self.X, self.y, self.paths = X, y, paths
+        self.X_full, self.y, self.paths = X, y, paths
         self.train_idx, self.test_idx = stratified_split(y, test_ratio=0.2, seed=42)
+        self._apply_feature_groups()
 
     def open_image(self):
         if self.predict_running:
@@ -434,6 +468,7 @@ class PetClassifierApp(ctk.CTk):
         self.predict_running = True
         self._set_predict_busy(True)
         self._set_status("Đang phân đoạn / nhận dạng…")
+        groups = self._active_groups()
         threading.Thread(
             target=self._predict_worker,
             args=(
@@ -446,14 +481,17 @@ class PetClassifierApp(ctk.CTk):
                 self.hist_mask,
                 self.metric_seg.get(),
                 self.vote_seg.get(),
+                groups,
             ),
             daemon=True,
         ).start()
 
-    def _predict_worker(self, path, metric, vote, k, X_train, y_train, hist_mask, metric_ui, vote_ui):
+    def _predict_worker(
+        self, path, metric, vote, k, X_train, y_train, hist_mask, metric_ui, vote_ui, groups
+    ):
         try:
             vector, img, preview = features_and_preview(path)
-            vector = select_feature_groups(vector, DEFAULT_FEATURE_GROUPS)
+            vector = select_feature_groups(vector, groups)
             X_std, X_query, _, _ = prepare_features(
                 X_train, vector[None, :], metric, hist_mask
             )
@@ -478,6 +516,7 @@ class PetClassifierApp(ctk.CTk):
                 "k": k,
                 "metric_ui": metric_ui,
                 "vote_ui": vote_ui,
+                "groups": groups,
             }
             self.after(0, lambda p=payload: self._predict_done(p))
         except Exception as exc:
@@ -488,8 +527,9 @@ class PetClassifierApp(ctk.CTk):
         self._show_bgr(self.seg_label, payload["preview"], "seg")
         pred = payload["pred"]
         self.result_title.configure(text=DISPLAY_NAMES.get(pred, pred))
+        group_note = " · LBP" if "texture" in payload["groups"] else ""
         lines = [
-            f"k = {payload['k']} · {payload['metric_ui']} · {payload['vote_ui']}",
+            f"k = {payload['k']} · {payload['metric_ui']} · {payload['vote_ui']}{group_note}",
             "",
         ]
         for i, (lab, dist) in enumerate(zip(payload["labels"], payload["dists"]), start=1):
@@ -513,21 +553,23 @@ class PetClassifierApp(ctk.CTk):
         self.eval_running = True
         self.eval_btn.configure(state="disabled")
         self.rebuild_btn.configure(state="disabled")
+        self.texture_check.configure(state="disabled")
         self._set_status("Đang trích đặc trưng / đánh giá…")
         metric = self._metric()
         vote = self._vote()
         active_k = max(1, int(self.k_var.get()))
+        groups = self._active_groups()
         threading.Thread(
             target=self._eval_worker,
-            args=(force, metric, vote, active_k),
+            args=(force, metric, vote, active_k, groups),
             daemon=True,
         ).start()
 
-    def _eval_worker(self, force, metric, vote, active_k):
+    def _eval_worker(self, force, metric, vote, active_k, groups):
         try:
             X, y, paths = load_or_extract(progress=self._progress_from_thread, force=force)
-            hist = histogram_mask(DEFAULT_FEATURE_GROUPS)
-            X_used = select_feature_groups(X, DEFAULT_FEATURE_GROUPS)
+            hist = histogram_mask(groups)
+            X_used = select_feature_groups(X, groups)
             train_idx, test_idx = stratified_split(y, test_ratio=0.2, seed=42)
             X_train, X_test, _, _ = prepare_features(
                 X_used[train_idx], X_used[test_idx], metric, hist
@@ -573,6 +615,8 @@ class PetClassifierApp(ctk.CTk):
                 "n_test": len(test_idx),
                 "metric": metric,
                 "vote": vote,
+                "groups": groups,
+                "n_dims": int(X_used.shape[1]),
             }
             self.after(0, lambda p=payload: self._eval_done(p))
         except Exception as exc:
@@ -591,8 +635,10 @@ class PetClassifierApp(ctk.CTk):
     def _eval_done(self, payload):
         self._store_dataset(payload["X"], payload["y"], payload["paths"])
         self.progress.set(1)
+        feat = ", ".join(payload.get("groups", []))
         lines = [
-            f"Tập: {payload['n_train']} train · {payload['n_test']} test · 5 lớp",
+            f"Tập: {payload['n_train']} train · {payload['n_test']} test · 5 lớp · "
+            f"{payload.get('n_dims', '?')} chiều ({feat})",
             f"Khoảng cách: {payload['metric']} · vote={payload['vote']} · "
             f"k đang chọn = {payload['active_k']}",
             f"Accuracy (k={payload['active_k']}): {payload['acc'] * 100:.2f}%",
@@ -610,12 +656,14 @@ class PetClassifierApp(ctk.CTk):
         self.eval_running = False
         self.eval_btn.configure(state="normal")
         self.rebuild_btn.configure(state="normal")
+        self.texture_check.configure(state="normal")
         self._set_status("Đánh giá xong.")
 
     def _eval_fail(self, exc):
         self.eval_running = False
         self.eval_btn.configure(state="normal")
         self.rebuild_btn.configure(state="normal")
+        self.texture_check.configure(state="normal")
         self._set_status("Đánh giá thất bại.")
         messagebox.showerror("Lỗi đánh giá", str(exc))
 

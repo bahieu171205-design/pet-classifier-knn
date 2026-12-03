@@ -1,12 +1,14 @@
 import pytest
 
 from config import (
+    DEFAULT_FEATURE_GROUPS,
     DEFAULT_K,
     DEFAULT_METRIC,
     DEFAULT_VOTE,
     K_CHOICES,
     METRIC_LABELS,
     VOTE_LABELS,
+    active_feature_groups,
     display_name,
     snap_k,
 )
@@ -30,6 +32,12 @@ def test_snap_k_to_survey_grid():
     assert snap_k(16) == 15
     assert snap_k(2) == 1
     assert snap_k(20) == 19
+
+
+def test_active_feature_groups_texture_is_opt_in():
+    assert active_feature_groups() == list(DEFAULT_FEATURE_GROUPS)
+    assert "texture" not in active_feature_groups(False)
+    assert active_feature_groups(True) == list(DEFAULT_FEATURE_GROUPS) + ["texture"]
 
 
 def test_display_name_unknown_raises():

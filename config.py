@@ -43,7 +43,15 @@ DISPLAY_NAMES = {
 K_CHOICES = [1, 3, 5, 7, 9, 11, 13, 15, 19, 25]
 
 # Hu moments vẫn được trích và cache, nhưng mặc định không dùng: riêng chúng gần mức đoán bừa.
+# LBP (texture) cũng tắt mặc định; bật bằng --features hoặc checkbox trên app.
 DEFAULT_FEATURE_GROUPS = ["color", "geometry"]
+
+
+def active_feature_groups(use_texture=False):
+    groups = list(DEFAULT_FEATURE_GROUPS)
+    if use_texture and "texture" not in groups:
+        groups.append("texture")
+    return groups
 METRIC_LABELS = {
     "Euclidean": "euclidean",
     "Manhattan": "manhattan",
