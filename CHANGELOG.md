@@ -19,6 +19,16 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — Ảnh phân đoạn sắc nét, bớt chèn layout
+
+PR [#25](https://github.com/imxyanua/pet-classifier-knn/pull/25).
+
+**Sửa**
+- Ảnh gốc / mask trên GUI (và gallery) vẽ từ ảnh gốc phóng nét; mask phóng `INTER_NEAREST` + viền contour. Không còn phóng bản 192px đã Gaussian.
+- Sidebar hẹp hơn, bỏ textbox trùng láng giềng, thẻ ảnh co theo khung để không che nội dung.
+
+Không đổi pipeline / accuracy.
+
 ## 2026-12-03 — Làm lại giao diện app
 
 PR [#24](https://github.com/imxyanua/pet-classifier-knn/pull/24).

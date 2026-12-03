@@ -119,6 +119,19 @@ def test_histogram_mask_marks_hsv_and_lbp_bins():
     assert mask[-TEXTURE_DIMS:].all()
 
 
+def test_display_views_use_original_resolution_not_process_size():
+    from features.features import PROCESS_SIZE, display_views
+
+    img = np.zeros((400, 600, 3), np.uint8)
+    img[:] = (30, 90, 160)
+    mask = np.zeros((128, 192), np.uint8)
+    cv2.rectangle(mask, (20, 20), (160, 100), 255, thickness=-1)
+    orig, preview = display_views(img, mask, max_side=720)
+    assert max(orig.shape[:2]) == 720
+    assert preview.shape == orig.shape
+    assert max(orig.shape[:2]) > PROCESS_SIZE
+
+
 def test_lbp_hist_sums_to_one_and_differs_for_spots():
     flat = np.full((40, 40), 80, dtype=np.uint8)
     spotted = np.full((40, 40), 80, dtype=np.uint8)

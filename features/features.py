@@ -116,12 +116,39 @@ def segment_pet(bgr):
     return img, binary
 
 
-def overlay_mask(img, mask, alpha=0.45):
+def resize_max_side(img, max_side, interpolation=cv2.INTER_AREA):
+    h, w = img.shape[:2]
+    if max(h, w) == 0:
+        return img
+    scale = max_side / max(h, w)
+    if abs(scale - 1.0) < 1e-6:
+        return img
+    if scale > 1:
+        interpolation = cv2.INTER_LINEAR
+    new_w = max(1, int(round(w * scale)))
+    new_h = max(1, int(round(h * scale)))
+    return cv2.resize(img, (new_w, new_h), interpolation=interpolation)
+
+
+def overlay_mask(img, mask, alpha=0.32):
+    """Tô mask lên ảnh cùng kích thước. Viền contour để ranh giới không bị nhoè."""
+    if mask.shape[:2] != img.shape[:2]:
+        mask = cv2.resize(mask, (img.shape[1], img.shape[0]), interpolation=cv2.INTER_NEAREST)
     color = np.zeros_like(img)
-    color[:, :] = (80, 180, 80)
+    color[:, :] = (70, 210, 100)
     overlay = cv2.addWeighted(img, 1.0, color, alpha, 0)
-    mask3 = (mask > 0)[:, :, None]
-    return np.where(mask3, overlay, img)
+    binary = (mask > 0).astype(np.uint8)
+    out = np.where(binary[:, :, None].astype(bool), overlay, img)
+    contours, _ = cv2.findContours(binary * 255, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if contours:
+        cv2.drawContours(out, contours, -1, (90, 255, 150), 2)
+    return out
+
+
+def display_views(bgr, mask, max_side=720):
+    """Ảnh gốc sắc nét + overlay mask phóng INTER_NEAREST. Không dùng bản 192px đã Gaussian."""
+    vis = resize_max_side(bgr, max_side)
+    return vis, overlay_mask(vis, mask)
 
 
 def _safe_hist(values, bins, value_range):
@@ -255,6 +282,6 @@ def extract_features(bgr, mask=None):
 
 def features_and_preview(path):
     bgr = load_bgr(path)
-    vector, img, mask = extract_features(bgr)
-    preview = overlay_mask(img, mask)
-    return vector, img, preview
+    vector, _processed, mask = extract_features(bgr)
+    orig_vis, preview = display_views(bgr, mask)
+    return vector, orig_vis, preview

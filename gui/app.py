@@ -29,10 +29,10 @@ from config import (
 )
 from dataset import load_feature_cache, load_or_extract
 from features import (
+    display_views,
     features_and_preview,
     histogram_mask,
     load_bgr,
-    overlay_mask,
     segment_pet,
     select_feature_groups,
 )
@@ -94,8 +94,8 @@ class PetClassifierApp(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title("Nhận dạng thú cưng · k-NN")
-        self.geometry("1320x840")
-        self.minsize(1100, 720)
+        self.geometry("1280x780")
+        self.minsize(1040, 680)
         self.configure(fg_color=BG)
 
         self.X_full = None
@@ -118,7 +118,7 @@ class PetClassifierApp(ctk.CTk):
         self.grid_rowconfigure(1, weight=1)
 
         header = ctk.CTkFrame(self, fg_color="transparent")
-        header.grid(row=0, column=0, sticky="ew", padx=22, pady=(16, 10))
+        header.grid(row=0, column=0, sticky="ew", padx=16, pady=(10, 6))
         header.grid_columnconfigure(0, weight=1)
 
         titles = ctk.CTkFrame(header, fg_color="transparent")
@@ -156,14 +156,14 @@ class PetClassifierApp(ctk.CTk):
             segmented_button_unselected_color=SURFACE_2,
             corner_radius=14,
         )
-        self.tabs.grid(row=1, column=0, sticky="nsew", padx=22, pady=(0, 8))
+        self.tabs.grid(row=1, column=0, sticky="nsew", padx=16, pady=(0, 6))
         self.tab_predict = self.tabs.add("Nhận dạng")
         self.tab_eval = self.tabs.add("Đánh giá")
         self._build_predict_tab()
         self._build_eval_tab()
 
         status_bar = ctk.CTkFrame(self, fg_color=SURFACE, corner_radius=10, height=36)
-        status_bar.grid(row=2, column=0, sticky="ew", padx=22, pady=(0, 14))
+        status_bar.grid(row=2, column=0, sticky="ew", padx=16, pady=(0, 10))
         status_bar.grid_columnconfigure(1, weight=1)
         self.status_dot = ctk.CTkLabel(status_bar, text="●", text_color=ACCENT_2, width=18)
         self.status_dot.grid(row=0, column=0, padx=(12, 4), pady=6)
@@ -179,9 +179,9 @@ class PetClassifierApp(ctk.CTk):
         tab.grid_rowconfigure(0, weight=1)
 
         side = ctk.CTkScrollableFrame(
-            tab, width=360, fg_color=BG, corner_radius=14, scrollbar_button_color=BORDER
+            tab, width=300, fg_color=BG, corner_radius=12, scrollbar_button_color=BORDER
         )
-        side.grid(row=0, column=0, sticky="nsw", padx=(8, 12), pady=10)
+        side.grid(row=0, column=0, sticky="nsw", padx=(6, 8), pady=8)
 
         actions = ctk.CTkFrame(side, fg_color=SURFACE_2, corner_radius=12)
         actions.pack(fill="x", pady=(4, 10))
@@ -350,21 +350,10 @@ class PetClassifierApp(ctk.CTk):
             pct.pack(side="right")
             self.vote_bars.append((breed, name, bar, pct))
         self._reset_vote_bars()
-
-        self.neighbor_box = ctk.CTkTextbox(
-            result,
-            height=88,
-            fg_color=SURFACE,
-            text_color=MUTED,
-            corner_radius=8,
-            font=ctk.CTkFont(size=12),
-        )
-        self.neighbor_box.pack(fill="x", padx=14, pady=(4, 14))
-        self.neighbor_box.insert("1.0", "Danh sách k láng giềng sẽ hiện ở đây.")
-        self.neighbor_box.configure(state="disabled")
+        ctk.CTkFrame(result, fg_color="transparent", height=8).pack()
 
         images = ctk.CTkFrame(tab, fg_color="transparent")
-        images.grid(row=0, column=1, sticky="nsew", pady=10, padx=(0, 8))
+        images.grid(row=0, column=1, sticky="nsew", pady=8, padx=(0, 6))
         images.grid_columnconfigure((0, 1), weight=1)
         images.grid_rowconfigure(0, weight=1)
         images.grid_rowconfigure(1, weight=0)
@@ -374,36 +363,34 @@ class PetClassifierApp(ctk.CTk):
         self.orig_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         self.seg_frame.grid(row=0, column=1, sticky="nsew")
 
-        neighbors = ctk.CTkFrame(images, fg_color=SURFACE_2, corner_radius=14)
-        neighbors.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 0))
+        neighbors = ctk.CTkFrame(images, fg_color=SURFACE_2, corner_radius=12)
+        neighbors.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         _section_label(neighbors, "Láng giềng gần nhất  ·  tập train").pack(
-            anchor="w", padx=14, pady=(12, 6)
+            anchor="w", padx=12, pady=(8, 4)
         )
         self.neighbor_strip = ctk.CTkScrollableFrame(
             neighbors,
             orientation="horizontal",
-            height=158,
+            height=118,
             fg_color=SURFACE,
-            corner_radius=10,
+            corner_radius=8,
             scrollbar_button_color=BORDER,
         )
-        self.neighbor_strip.pack(fill="x", padx=10, pady=(0, 12))
+        self.neighbor_strip.pack(fill="x", padx=8, pady=(0, 8))
         self.neighbor_thumbs = []
         self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
 
     def _image_card(self, parent, title):
-        card = ctk.CTkFrame(parent, fg_color=SURFACE_2, corner_radius=14)
-        _section_label(card, title).pack(anchor="w", padx=14, pady=(12, 6))
+        card = ctk.CTkFrame(parent, fg_color=SURFACE_2, corner_radius=12)
+        _section_label(card, title).pack(anchor="w", padx=12, pady=(8, 4))
         label = ctk.CTkLabel(
             card,
             text="Chưa chọn ảnh",
-            width=420,
-            height=360,
             text_color=MUTED,
             fg_color=SURFACE,
-            corner_radius=10,
+            corner_radius=8,
         )
-        label.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        label.pack(fill="both", expand=True, padx=8, pady=(0, 8))
         return card, label
 
     def _kpi(self, parent, caption, value):
@@ -560,7 +547,13 @@ class PetClassifierApp(ctk.CTk):
         box.configure(state="disabled")
 
     def _show_bgr(self, widget, bgr, key):
-        pil = bgr_to_pil(bgr)
+        widget.update_idletasks()
+        box_w = widget.winfo_width()
+        box_h = widget.winfo_height()
+        max_side = 480
+        if box_w > 40 and box_h > 40:
+            max_side = max(160, min(box_w, box_h) - 12)
+        pil = bgr_to_pil(bgr, max_side=max_side)
         img = ctk.CTkImage(light_image=pil, dark_image=pil, size=pil.size)
         self.photo_refs[key] = img
         widget.configure(image=img, text="")
@@ -588,11 +581,11 @@ class PetClassifierApp(ctk.CTk):
             except Exception:
                 continue
             card = ctk.CTkFrame(
-                self.neighbor_strip, width=128, fg_color=SURFACE_2, corner_radius=10
+                self.neighbor_strip, width=104, fg_color=SURFACE_2, corner_radius=8
             )
-            card.pack(side="left", padx=6, pady=6)
+            card.pack(side="left", padx=4, pady=4)
             card.pack_propagate(False)
-            pil = bgr_to_pil(bgr, max_side=112)
+            pil = bgr_to_pil(bgr, max_side=88)
             thumb = ctk.CTkImage(light_image=pil, dark_image=pil, size=pil.size)
             self.neighbor_thumbs.append(thumb)
             ctk.CTkLabel(card, image=thumb, text="").pack(padx=6, pady=(8, 0))
@@ -653,13 +646,13 @@ class PetClassifierApp(ctk.CTk):
     def _load_image_path(self, path):
         try:
             bgr = load_bgr(path)
-            img, mask = segment_pet(bgr)
+            _processed, mask = segment_pet(bgr)
+            orig_vis, preview = display_views(bgr, mask)
             self.current_path = path
-            self._show_bgr(self.orig_label, img, "orig")
-            self._show_bgr(self.seg_label, overlay_mask(img, mask), "seg")
+            self._show_bgr(self.orig_label, orig_vis, "orig")
+            self._show_bgr(self.seg_label, preview, "seg")
             self.result_title.configure(text=os.path.basename(path), text_color=TEXT)
             self.result_meta.configure(text="Nhấn Nhận dạng để dự đoán giống.")
-            self._set_textbox(self.neighbor_box, "Nhấn Nhận dạng để dự đoán giống.")
             self._reset_vote_bars()
             self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
             self._set_status(f"Đã mở {os.path.basename(path)}")
@@ -744,13 +737,6 @@ class PetClassifierApp(ctk.CTk):
         self.result_meta.configure(
             text=f"k = {payload['k']}  ·  {payload['metric_ui']}  ·  {payload['vote_ui']}{group_note}"
         )
-        lines = [
-            f"k = {payload['k']} · {payload['metric_ui']} · {payload['vote_ui']}{group_note}",
-            "",
-        ]
-        for i, (lab, dist) in enumerate(zip(payload["labels"], payload["dists"]), start=1):
-            lines.append(f"{i}. {DISPLAY_NAMES.get(lab, lab):<16}  d = {dist:.3f}")
-        self._set_textbox(self.neighbor_box, "\n".join(lines))
         self._show_vote_scores(payload["scores"], pred)
         self._show_neighbor_thumbs(payload["nn"], payload["labels"], payload["dists"])
         self.predict_running = False
