@@ -272,7 +272,7 @@ python app.py
 - Mở app: **k = 19**, Manhattan, vote theo khoảng cách — cấu hình CV `seed=42`. Vẫn đổi được để khảo sát; thanh \(k\) bám các giá trị trong lưới `evaluate.py`.
 - **Mở ảnh…**: chọn một ảnh bất kỳ; app hiển thị ảnh gốc và vùng đối tượng sau phân đoạn
 - thanh trượt **k**, chọn khoảng cách (Euclidean / Manhattan / Cosine / Chi-square) và kiểu vote
-- **Nhận dạng**: chạy trên luồng nền (cửa sổ không đơ); hiện giống dự đoán, danh sách k láng giềng kèm khoảng cách, và **ảnh** các láng giềng gần nhất (tối đa 8)
+- **Nhận dạng**: chạy trên luồng nền (cửa sổ không đơ); hiện giống dự đoán, **điểm bỏ phiếu** 5 giống (tổng = 1, không phải xác suất), danh sách k láng giềng kèm khoảng cách, và **ảnh** các láng giềng gần nhất (tối đa 8)
 
 **Tab Đánh giá**
 

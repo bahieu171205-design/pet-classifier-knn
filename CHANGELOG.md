@@ -19,6 +19,16 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — Điểm bỏ phiếu theo giống
+
+PR [#19](https://github.com/imxyanua/pet-classifier-knn/pull/19).
+
+**Thêm**
+- `knn_vote_scores`: phiếu đều hoặc \(1/(d+\varepsilon)\), chuẩn hoá tổng 1, thứ tự `SELECTED_BREEDS`.
+- Tab Nhận dạng hiện thanh điểm 5 giống. Nhãn thắng vẫn do `knn_predict_one` (phá hòa bằng khoảng cách trung bình).
+
+Không đổi accuracy nhận dạng.
+
 ## 2026-12-03 — App mặc định CV và nhận dạng trên luồng nền
 
 PR [#18](https://github.com/imxyanua/pet-classifier-knn/pull/18).
