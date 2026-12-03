@@ -28,6 +28,7 @@ PR [#26](https://github.com/imxyanua/pet-classifier-knn/pull/26).
 - `DEFAULT_FEATURE_GROUPS = color, geometry, texture` (70 chiều); GUI checkbox LBP mặc định bật; $k=15$.
 - Accuracy chính thức **75.1% ± 2.3** (trước 67.1% ± 1.7). `seed=42`: 74.0%, 52/200 sai.
 - Tắt LBP: `--features color,geometry` hoặc bỏ tick trên app.
+- Tab Đánh giá: cuộn được, biểu đồ xếp dọc trong khung cố định (không bị che).
 
 ## 2026-12-03 — Ảnh phân đoạn sắc nét, bớt chèn layout
 
