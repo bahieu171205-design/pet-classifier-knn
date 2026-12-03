@@ -21,7 +21,7 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-03 — Ảnh mẫu và script mở app
 
-Issue [#14](https://github.com/imxyanua/pet-classifier-knn/issues/14).
+PR [#20](https://github.com/imxyanua/pet-classifier-knn/pull/20).
 
 **Thêm**
 - `assets/examples/`: 5 ảnh (một giống một ảnh) copy từ Oxford trong `data/`, chọn ảnh test seed 42 đoán đúng và mask IoU cao.
