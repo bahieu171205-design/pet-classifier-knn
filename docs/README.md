@@ -22,3 +22,4 @@ Hình minh họa dùng trong tài liệu:
 - [`error_gallery.png`](error_gallery.png): một phần ảnh test đoán sai, overlay mask GrabCut, cùng cấu hình CV
 - [`test_predictions.csv`](test_predictions.csv): nhãn thật/đoán và khoảng cách láng giềng cho từng ảnh test (`seed=42`)
 - [`evaluation_summary.json`](evaluation_summary.json): kết quả `evaluate.py` (lưới CV, 10 seed, ma trận nhầm lẫn) — được ghi lại mỗi lần chạy
+- [`texture_ablation.json`](texture_ablation.json) / [`texture_only_ablation.json`](texture_only_ablation.json): thí nghiệm LBP (màu+hình+LBP và chỉ LBP)

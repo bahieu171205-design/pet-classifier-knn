@@ -1,5 +1,5 @@
 # code by xyanua - github.com/imxyanua
-"""Tiền xử lý, phân đoạn đối tượng, trích đặc trưng màu và hình dạng."""
+"""Tiền xử lý, phân đoạn đối tượng, trích đặc trưng màu, hình dạng và kết cấu (LBP)."""
 import cv2
 import numpy as np
 
@@ -20,10 +20,14 @@ COLOR_STAT_DIMS = 7  # μ_H,S,V + σ_H,S,V + tỷ lệ pixel không màu; còn l
 COLOR_DIMS = COLOR_STAT_DIMS + HUE_BINS + SAT_BINS + VAL_BINS
 GEOMETRY_DIMS = 5
 HU_DIMS = 7
+# LBP đều P=8, R=1: 9 mẫu đều (0–8 bit 1) + 1 bin không đều.
+TEXTURE_DIMS = 10
+_SHAPE_END = COLOR_DIMS + GEOMETRY_DIMS + HU_DIMS
 FEATURE_GROUPS = {
     "color": slice(0, COLOR_DIMS),
     "geometry": slice(COLOR_DIMS, COLOR_DIMS + GEOMETRY_DIMS),
-    "hu": slice(COLOR_DIMS + GEOMETRY_DIMS, COLOR_DIMS + GEOMETRY_DIMS + HU_DIMS),
+    "hu": slice(COLOR_DIMS + GEOMETRY_DIMS, _SHAPE_END),
+    "texture": slice(_SHAPE_END, _SHAPE_END + TEXTURE_DIMS),
 }
 
 
@@ -45,6 +49,8 @@ def histogram_mask(groups):
         group_width = sl.stop - sl.start
         if g == "color":
             mask[offset + COLOR_STAT_DIMS : offset + group_width] = True
+        elif g == "texture":
+            mask[offset : offset + group_width] = True
         offset += group_width
     return mask
 
@@ -127,6 +133,50 @@ def _safe_hist(values, bins, value_range):
     return hist
 
 
+def _uniform_lbp_lut(p=8):
+    """Mã 0..2^p-1 → bin 0..p (số bit 1 nếu ≤ 2 chuyển 0-1) hoặc p+1 nếu không đều."""
+    n_codes = 1 << p
+    lut = np.full(n_codes, p + 1, dtype=np.uint8)
+    for code in range(n_codes):
+        bits = [(code >> i) & 1 for i in range(p)]
+        transitions = sum(bits[i] != bits[(i + 1) % p] for i in range(p))
+        if transitions <= 2:
+            lut[code] = sum(bits)
+    return lut
+
+
+_UNIFORM_LBP_LUT = _uniform_lbp_lut(8)
+_LBP_OFFSETS = (
+    (0, 1),
+    (-1, 1),
+    (-1, 0),
+    (-1, -1),
+    (0, -1),
+    (1, -1),
+    (1, 0),
+    (1, 1),
+)
+
+
+def lbp_uniform_hist(gray, mask):
+    """Histogram LBP đều P=8, R=1 trên pixel mask; 10 bin, tổng = 1."""
+    gray = np.asarray(gray)
+    if gray.ndim == 3:
+        gray = cv2.cvtColor(gray, cv2.COLOR_BGR2GRAY)
+    h, w = gray.shape
+    padded = np.pad(gray, 1, mode="edge")
+    center = padded[1 : 1 + h, 1 : 1 + w]
+    codes = np.zeros((h, w), dtype=np.uint8)
+    for i, (dy, dx) in enumerate(_LBP_OFFSETS):
+        neighbor = padded[1 + dy : 1 + dy + h, 1 + dx : 1 + dx + w]
+        codes |= ((neighbor >= center).astype(np.uint8) << i)
+    labels = _UNIFORM_LBP_LUT[codes]
+    pixels = labels[mask > 0] if mask is not None else labels.ravel()
+    if len(pixels) == 0:
+        pixels = labels.ravel()
+    return _safe_hist(pixels.astype(np.float64), TEXTURE_DIMS, (0, TEXTURE_DIMS))
+
+
 def _shape_features(mask):
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
@@ -192,12 +242,14 @@ def extract_features(bgr, mask=None):
     hist_s = _safe_hist(pixels[:, 1], SAT_BINS, (0, 256))
     hist_v = _safe_hist(pixels[:, 2], VAL_BINS, (0, 256))
     shape = _shape_features(mask)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    texture = lbp_uniform_hist(gray, mask)
 
     color_stats = np.array(
         [mean_h, mean_s, mean_v, std_h, std_s, std_v, achromatic_ratio],
         dtype=np.float64,
     )
-    vector = np.concatenate([color_stats, hist_h, hist_s, hist_v, shape])
+    vector = np.concatenate([color_stats, hist_h, hist_s, hist_v, shape, texture])
     return vector.astype(np.float64), img, mask
 
 

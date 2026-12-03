@@ -19,6 +19,16 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — LBP kết cấu (thí nghiệm, không mặc định)
+
+Issue [#15](https://github.com/imxyanua/pet-classifier-knn/issues/15).
+
+**Thêm**
+- Nhóm `texture`: histogram LBP đều $P=8$, $R=1$ (10 bin) trên pixel mask. Cache version 5, vector 77 chiều.
+- `--features color,geometry,texture`: **75.1% ± 2.3** (10 seed); chỉ LBP **64.3% ± 3.1**.
+
+**Không đổi mặc định** (vẫn màu + hình học, 67.1% ± 1.7) dù LBP vượt ngưỡng ~3 điểm: đề bài bắt đặc trưng màu và hình dạng.
+
 ## 2026-12-03 — Ảnh mẫu và script mở app
 
 PR [#20](https://github.com/imxyanua/pet-classifier-knn/pull/20).

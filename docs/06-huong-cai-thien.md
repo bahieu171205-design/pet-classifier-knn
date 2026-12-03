@@ -12,6 +12,7 @@ Các hướng dưới đây dựa trên điểm yếu **đã đo được** ở 
 | 4 | Đo và cải thiện phân đoạn bằng trimap của Oxford | **Đã làm phần lớn** | IoU 0.655 → 0.716; accuracy lúc đó 59.3% → 61.1% |
 | 5 | Cải tiến k-NN: vote theo khoảng cách, khảo sát cosine / χ² | **Đã làm** | 65.4% → **66.6% ± 2.9**; CV luôn chọn Manhattan + vote khoảng cách |
 | 6 | Kỹ thuật: test, CLI, xuất JSON/biểu đồ, ảnh láng giềng trong app | **Đã làm phần lớn** | Dễ thử nghiệm và thuyết trình |
+| — | LBP kết cấu (ngoài đề) | **Đã đo, không mặc định** | 75.1% ± 2.3 nếu bật; mặc định vẫn 67.1% |
 
 Con số ở mục 1 và 2 là kết quả tại thời điểm làm, trước khi sửa phân đoạn ở mục 4.
 
@@ -64,9 +65,14 @@ Accuracy 66.6% ± 2.9 → **67.1% ± 1.7** (tăng nhẹ, độ lệch chuẩn gi
 
 - Histogram 2D H–S để giữ tương quan "màu gì và đậm cỡ nào" (cẩn thận số chiều).
 
-### 3e. (Ngoài phạm vi đề) Đặc trưng kết cấu
+### 3e. (Ngoài phạm vi đề) Đặc trưng kết cấu — đã đo
 
-Cặp nhầm lẫn lớn nhất vẫn liên quan Egyptian Mau. Đặc điểm phân biệt của Mau là **đốm**, tức là kết cấu. LBP hoặc GLCM có thể giúp; đề chỉ yêu cầu màu và hình dạng, nên nếu thêm thì trình bày như thí nghiệm mở rộng.
+LBP đều $P=8$, $R=1$, 10 bin trên mask. Cùng CV + 10 seed:
+
+- Chỉ LBP: **64.3% ± 3.1**
+- Màu + hình học + LBP: **75.1% ± 2.3** (+8.0 so với mặc định 67.1% ± 1.7)
+
+Vượt ngưỡng ~3 điểm. **Không đổi mặc định**: đề bắt màu và hình dạng; bật bằng `--features color,geometry,texture`. Chi tiết [05](05-danh-gia.md), [03](03-dac-trung.md).
 
 ## 4. Đo và cải thiện phân đoạn — đã làm phần lớn
 
@@ -130,4 +136,4 @@ Nếu thời gian có hạn, thứ tự sau cho nhiều giá trị nhất cho b�
 3. ~~Mục 4a, 4b (đo IoU, cải thiện khởi tạo GrabCut)~~ — đã làm; bảng so sánh các cách khởi tạo nên đưa vào phần phân đoạn của báo cáo.
 4. ~~Mục 3 (histogram HSV mịn hơn)~~ — đã làm.
 5. ~~Mục 5 (vote theo khoảng cách, khảo sát cosine / χ²)~~ — đã làm.
-6. Còn lại nếu còn thời gian: histogram 2D H–S; hoặc (ngoài đề) đặc trưng kết cấu cho Egyptian Mau.
+6. ~~Đặc trưng kết cấu LBP~~ — đã đo, không bật mặc định. Còn lại nếu còn thời gian: histogram 2D H–S.
