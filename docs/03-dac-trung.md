@@ -18,7 +18,7 @@ Mỗi ảnh được biểu diễn bằng một vector 77 chiều trong cache:
 
 Chiều 0–54 là **màu**, 55–66 là **hình dạng**, 67–76 là **kết cấu**.
 
-Cả 77 chiều đều được trích và lưu trong cache. **Mặc định chỉ dùng 60 chiều** (màu + hình học). Hu và LBP tắt vì đề bài bắt màu và hình dạng; LBP là thí nghiệm mở rộng (xem [05](05-danh-gia.md)). Danh sách nhóm mặc định: `DEFAULT_FEATURE_GROUPS` trong [`config.py`](../config.py); slice từng nhóm: `FEATURE_GROUPS` trong [`features/features.py`](../features/features.py).
+Cả 77 chiều đều được trích và lưu trong cache. **Mặc định dùng 70 chiều** (màu + hình học + LBP). Hu tắt. Tắt LBP bằng `--features color,geometry` hoặc checkbox trên app. Danh sách nhóm: `DEFAULT_FEATURE_GROUPS` trong [`config.py`](../config.py).
 
 ## Đặc trưng màu
 
@@ -117,7 +117,7 @@ Nói cách khác, sự khác biệt hình dạng **trong** một giống lớn h
 
 Hu moments chịu ảnh hưởng nặng nhất vì chúng mô tả chi tiết phân bố khối của toàn bộ mask: chỉ cần đuôi hay chân bị cắt mất là giá trị thay đổi lớn. 5 đặc trưng hình học thô hơn (tỷ lệ khung, độ đặc, độ tròn) nên ít nhạy với các lỗi nhỏ đó.
 
-## Đặc trưng kết cấu (thí nghiệm, không mặc định)
+## Đặc trưng kết cấu (LBP, mặc định bật)
 
 Egyptian Mau phân biệt chủ yếu bằng **đốm**, không nằm trong HSV hay contour. Nhóm `texture` là histogram **LBP đều** (Local Binary Pattern) $P=8$, $R=1$ trên pixel trong mask:
 
@@ -125,4 +125,4 @@ Egyptian Mau phân biệt chủ yếu bằng **đốm**, không nằm trong HSV 
 2. Mã 8 bit là **đều** khi có tối đa 2 lần chuyển 0↔1 trên vòng tròn. Bin = số bit 1 (0–8); mã không đều vào bin 9. Tổng 10 bin, chia cho số pixel mask (tổng = 1).
 3. Ảnh phẳng cho toàn bộ khối lượng ở bin 8; đốm làm histogram trải hơn.
 
-Bật bằng `--features color,geometry,texture` (70 chiều). Không thêm scikit-image. Kết quả đo ở [05-danh-gia.md](05-danh-gia.md).
+Mặc định 70 chiều. Không thêm scikit-image. Kết quả đo ở [05-danh-gia.md](05-danh-gia.md).

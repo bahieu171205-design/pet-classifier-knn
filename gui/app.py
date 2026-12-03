@@ -284,10 +284,10 @@ class PetClassifierApp(ctk.CTk):
         self.vote_seg.set(display_name(VOTE_LABELS, DEFAULT_VOTE))
         self.vote_seg.pack(fill="x", padx=14, pady=(4, 10))
 
-        self.texture_var = ctk.BooleanVar(value=False)
+        self.texture_var = ctk.BooleanVar(value=True)
         self.texture_check = ctk.CTkCheckBox(
             params,
-            text="LBP kết cấu (thí nghiệm)",
+            text="LBP kết cấu",
             variable=self.texture_var,
             command=self._on_texture_toggle,
             fg_color=ACCENT,
@@ -298,7 +298,7 @@ class PetClassifierApp(ctk.CTk):
         self.texture_check.pack(anchor="w", padx=14, pady=(0, 4))
         ctk.CTkLabel(
             params,
-            text="Ngoài đề. 10 seed: 75.1% ± 2.3 nếu bật.",
+            text="Mặc định bật (75.1% ± 2.3). Tắt = chỉ màu + hình.",
             text_color=MUTED,
             font=ctk.CTkFont(size=11),
             anchor="w",

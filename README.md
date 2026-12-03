@@ -14,7 +14,7 @@ Mỗi ảnh đi qua pipeline sau:
 
     ảnh gốc -> resize (cạnh dài 192px) -> Gaussian blur 5×5 ↩
             -> GrabCut (khởi tạo bằng mask viền/tâm, 5 vòng) + morphology + giữ vùng lớn nhất -> mask đối tượng ↩
-            -> đặc trưng màu (HSV) + đặc trưng hình học (contour) -> vector 60 chiều ↩
+            -> đặc trưng màu (HSV) + hình học + LBP -> vector 70 chiều ↩
             -> chuẩn hóa z-score -> k-NN (Manhattan + vote theo khoảng cách, …) -> nhãn giống
 
 ## Tổng quan
@@ -43,8 +43,8 @@ Tập test không được dùng để chọn $k$, nên con số báo cáo là �
 
 | | Accuracy trên test |
 |---|---:|
-| Trung bình 10 seed | **67.1% ± 1.7%** (thấp nhất 65.0%, cao nhất 71.0%) |
-| `seed=42` (CV chọn Manhattan, vote theo khoảng cách, $k=19$) | 68.0% |
+| Trung bình 10 seed | **75.1% ± 2.3%** (thấp nhất 71.0%, cao nhất 78.5%) |
+| `seed=42` (CV chọn Manhattan, vote theo khoảng cách, $k=15$) | 74.0% |
 
 Đoán ngẫu nhiên với 5 lớp chỉ đạt 20%.
 
@@ -55,10 +55,10 @@ Tập test không được dùng để chọn $k$, nên con số báo cáo là �
 Nhận xét:
 
 - **Manhattan + vote theo khoảng cách** được CV chọn ở cả 10 seed. Vote $1/(d+\varepsilon)$ cho láng giềng gần tiếng nói lớn hơn; trên CV cao hơn vote đều khoảng 1–2 điểm. Cosine và χ² nằm trong bảng khảo sát nhưng không được chọn.
-- **$k$ nhỏ kém rõ rệt**: $k=1$ chỉ đạt khoảng 58–60%, vì một láng giềng duy nhất quá nhạy với ảnh bị phân đoạn lỗi. Accuracy tăng tới khoảng $k=15$–$19$ rồi gần như phẳng tới $k=25$.
-- **Bombay** nhận dạng tốt nhất (31/40) nhờ màu lông đen tuyền; **Samoyed** và **Pug** theo sau (29 và 27/40).
-- **Egyptian Mau** hay bị nhầm thành Pug/Samoyed/Bombay; **Sphynx** hay bị nhầm thành Samoyed và Egyptian Mau. Nét phân biệt của Mau là đốm, tức kết cấu, không nằm trong đặc trưng màu hay hình dạng.
-- **Pug** có precision thấp (~53%): nhiều ảnh của giống khác bị đoán là Pug. Mask của Pug thường không đầy đủ (chỉ lấy được mặt) nên đặc trưng Pug trải rộng.
+- **$k$ nhỏ kém rõ rệt**: $k=1$ chỉ đạt khoảng 66–69% CV. Accuracy tăng tới khoảng $k=11$–$15$ rồi gần như phẳng.
+- **Bombay** 32/40, **Samoyed** 33/40, **Pug** 31/40 (`seed=42`). **Egyptian Mau** và **Sphynx** 26/40 — vẫn là hai lớp yếu hơn.
+- **Egyptian Mau** còn nhầm Pug/Bombay; **Sphynx** còn nhầm Samoyed. LBP giảm số sai 64 → 52/200 so với chỉ màu+hình.
+- **Pug** precision ~66%: mask thường chỉ còn mặt nên vẫn hút một phần ảnh giống khác.
 
 Một phần ảnh test đoán sai (cùng `seed=42`, overlay mask xanh) nằm ở [`docs/error_gallery.png`](docs/error_gallery.png); từng dòng test ở [`docs/test_predictions.csv`](docs/test_predictions.csv).
 
@@ -69,8 +69,8 @@ Cùng quy trình trên, 10 seed:
 | Đặc trưng | Số chiều | Accuracy |
 |---|---:|---:|
 | Màu + hình học + Hu | 67 | 66.6% ± 2.4 |
-| Màu + hình học + LBP (thí nghiệm) | 70 | 75.1% ± 2.3 |
-| **Màu + hình học (mặc định)** | 60 | **67.1% ± 1.7** |
+| **Màu + hình học + LBP (mặc định)** | 70 | **75.1% ± 2.3** |
+| Màu + hình học (không LBP) | 60 | 67.1% ± 1.7 |
 | Chỉ LBP | 10 | 64.3% ± 3.1 |
 | Chỉ màu | 55 | 63.7% ± 2.5 |
 | Chỉ hình học | 5 | 31.1% ± 3.5 |
@@ -78,7 +78,7 @@ Cùng quy trình trên, 10 seed:
 
 - **Màu mang phần lớn thông tin**, 5 đặc trưng hình học bổ sung thêm khoảng 1.7 điểm.
 - **Hu moments gần mức đoán bừa** khi dùng một mình. Thêm Hu vào mặc định hiện cho 66.6% ± 2.4 — chênh khoảng 1 điểm so với 65.4%, nằm trong độ dao động — nên mặc định vẫn bỏ Hu để vector gọn hơn.
-- **LBP** (kết cấu, ngoài đề) một mình đã 64.3%; cộng vào màu+hình học được 75.1% ± 2.3. Mặc định không bật vì đề bắt màu và hình dạng.
+- **LBP** một mình 64.3%; cộng vào màu+hình học được **75.1% ± 2.3** (+8.0). Mặc định bật. Tắt trên GUI / `--features color,geometry` nếu chỉ báo cáo màu và hình dạng.
 
 ### Chất lượng phân đoạn
 
@@ -89,7 +89,7 @@ Trimap của bộ Oxford (mask do người gán nhãn) được dùng **chỉ đ
 | Hình chữ nhật cách mép 8%, 1 vòng (cũ) | 0.655 | 27.4% | 59.3% ± 3.6 |
 | **Mask viền/tâm, 5 vòng (hiện tại)** | **0.716** | **22.1%** | 61.1% ± 2.8 (trước khi tinh chỉnh histogram) |
 
-Với cùng mask đó, histogram HSV 16/16/16, vote theo khoảng cách và H chỉ trên pixel có màu đưa accuracy lên **67.1% ± 1.7** — xem [CHANGELOG.md](CHANGELOG.md).
+Với cùng mask đó, histogram HSV + vote khoảng cách + LBP đưa accuracy lên **75.1% ± 2.3** — xem [CHANGELOG.md](CHANGELOG.md).
 
 Cách cũ coi toàn bộ 8% sát mép là nền chắc chắn, nên mọi phần con vật chạm mép ảnh (rất phổ biến với ảnh thú cưng) đều bị cắt mất; khi con vật chiếm gần hết khung hình, mask thường rỗng. Cách mới chỉ coi 1% ngoài cùng là nền chắc chắn, dải 5% tiếp theo là "có thể là nền", và một elip nhỏ ở tâm ảnh là "chắc chắn là con vật".
 
@@ -113,7 +113,7 @@ Năm giống này được chọn vì khác nhau rõ về màu và dáng, phù h
 
 ## Đặc trưng ảnh
 
-Mỗi ảnh được trích 77 chiều (cache), chỉ tính trên các pixel thuộc mask đối tượng. Mặc định dùng 60 chiều (màu + hình học); Hu 7 chiều và LBP 10 chiều tắt.
+Mỗi ảnh được trích 77 chiều (cache), chỉ tính trên các pixel thuộc mask đối tượng. Mặc định dùng 70 chiều (màu + hình học + LBP); Hu 7 chiều tắt.
 
 **Màu (55 chiều), không gian HSV**
 
@@ -228,7 +228,7 @@ Tùy chọn:
 | `--seed` | `42` | seed chia train/test cho phần báo cáo chi tiết |
 | `--folds` | `5` | số fold cross-validation |
 | `--repeats` | `10` | số lần lặp với seed khác nhau; `0` để bỏ qua |
-| `--features` | `color,geometry` | nhóm đặc trưng: `color`, `geometry`, `hu`, `texture` |
+| `--features` | `color,geometry,texture` | nhóm đặc trưng: `color`, `geometry`, `hu`, `texture` |
 | `--export-dir` | `docs` | thư mục xuất JSON, biểu đồ, CSV dự đoán và gallery lỗi; `""` để bỏ |
 
 Ví dụ thí nghiệm LBP (kết cấu, ngoài đề):
@@ -285,11 +285,11 @@ Trên Windows có thể double-click `run-app.bat` (hoặc `run-eval.bat` để 
 
 **Tab Nhận dạng**
 
-- Mở app: **k = 19**, Manhattan, vote theo khoảng cách — cấu hình CV `seed=42`. Vẫn đổi được để khảo sát; thanh \(k\) bám các giá trị trong lưới `evaluate.py`.
+- Mở app: **k = 15**, Manhattan, vote theo khoảng cách, **LBP bật** — cấu hình CV `seed=42`. Vẫn đổi được; tắt LBP để so với pipeline chỉ màu + hình.
 - **Ảnh mẫu**: chọn một trong 5 giống (`assets/examples/`) để demo, không cần tìm trong `data/`
 - **Mở ảnh…**: chọn một ảnh bất kỳ; app hiển thị ảnh gốc và vùng đối tượng sau phân đoạn
 - thanh trượt **k**, chọn khoảng cách (Euclidean / Manhattan / Cosine / Chi-square) và kiểu vote
-- **LBP kết cấu (thí nghiệm)**: tắt mặc định (pipeline đề). Bật thì dùng thêm 10 bin LBP — 10 seed **75.1% ± 2.3**; tab Đánh giá dùng cùng cờ.
+- **LBP kết cấu**: mặc định bật (75.1% ± 2.3). Tắt = chỉ màu + hình (67.1% ± 1.7).
 - **Nhận dạng**: chạy trên luồng nền (cửa sổ không đơ); hiện giống dự đoán, **điểm bỏ phiếu** 5 giống (tổng = 1, không phải xác suất), danh sách k láng giềng kèm khoảng cách, và **ảnh** các láng giềng gần nhất (tối đa 8)
 
 **Tab Đánh giá**

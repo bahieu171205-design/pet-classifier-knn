@@ -42,16 +42,19 @@ DISPLAY_NAMES = {
 
 K_CHOICES = [1, 3, 5, 7, 9, 11, 13, 15, 19, 25]
 
-# Hu moments vẫn được trích và cache, nhưng mặc định không dùng: riêng chúng gần mức đoán bừa.
-# LBP (texture) cũng tắt mặc định; bật bằng --features hoặc checkbox trên app.
-DEFAULT_FEATURE_GROUPS = ["color", "geometry"]
+# Hu moments vẫn được trích và cache, nhưng không dùng: riêng chúng gần mức đoán bừa.
+# LBP (texture) mặc định bật: +8 điểm so với chỉ màu+hình; tắt trên GUI / --features color,geometry.
+DEFAULT_FEATURE_GROUPS = ["color", "geometry", "texture"]
 
 
-def active_feature_groups(use_texture=False):
-    groups = list(DEFAULT_FEATURE_GROUPS)
-    if use_texture and "texture" not in groups:
-        groups.append("texture")
-    return groups
+def active_feature_groups(use_texture=None):
+    """Màu + hình học, cộng LBP khi use_texture. None = theo DEFAULT_FEATURE_GROUPS."""
+    base = [g for g in DEFAULT_FEATURE_GROUPS if g != "texture"] or ["color", "geometry"]
+    if use_texture is None:
+        use_texture = "texture" in DEFAULT_FEATURE_GROUPS
+    if use_texture:
+        return base + ["texture"]
+    return list(base)
 METRIC_LABELS = {
     "Euclidean": "euclidean",
     "Manhattan": "manhattan",
@@ -60,10 +63,10 @@ METRIC_LABELS = {
 }
 VOTE_LABELS = {"Đều": "uniform", "Theo khoảng cách": "distance"}
 
-# Cấu hình CV seed=42 trong docs/evaluation_summary.json; đổi JSON thì cập nhật cho khớp.
+# Cấu hình CV seed=42 với mặc định màu+hình+LBP; đổi JSON thì cập nhật cho khớp.
 DEFAULT_METRIC = "manhattan"
 DEFAULT_VOTE = "distance"
-DEFAULT_K = 19
+DEFAULT_K = 15
 
 
 def display_name(mapping, value):
