@@ -21,7 +21,7 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-03 — LBP kết cấu (thí nghiệm, không mặc định)
 
-Issue [#15](https://github.com/imxyanua/pet-classifier-knn/issues/15).
+PR [#21](https://github.com/imxyanua/pet-classifier-knn/pull/21).
 
 **Thêm**
 - Nhóm `texture`: histogram LBP đều $P=8$, $R=1$ (10 bin) trên pixel mask. Cache version 5, vector 77 chiều.
