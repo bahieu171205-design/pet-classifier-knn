@@ -19,6 +19,87 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — Làm lại giao diện app
+
+PR [#24](https://github.com/imxyanua/pet-classifier-knn/pull/24).
+
+**Thay đổi**
+- Theme tối riêng (nền `#101218`), card góc bo, nút Nhận dạng nổi, sidebar cuộn được.
+- Header có chip cache; tab Đánh giá có 3 thẻ số (accuracy, k, số chiều).
+- Không đổi pipeline / accuracy.
+
+## 2026-12-03 — App bật LBP thí nghiệm
+
+PR [#23](https://github.com/imxyanua/pet-classifier-knn/pull/23).
+
+**Thêm**
+- Checkbox **LBP kết cấu (thí nghiệm)** trên tab Nhận dạng (mặc định tắt). Bật thì nhận dạng và đánh giá dùng thêm 10 bin LBP; tắt lại không cần trích cache.
+
+Không đổi mặc định `evaluate.py` / accuracy 67.1% ± 1.7.
+
+## 2026-12-03 — LBP kết cấu (thí nghiệm, không mặc định)
+
+PR [#21](https://github.com/imxyanua/pet-classifier-knn/pull/21).
+
+**Thêm**
+- Nhóm `texture`: histogram LBP đều $P=8$, $R=1$ (10 bin) trên pixel mask. Cache version 5, vector 77 chiều.
+- `--features color,geometry,texture`: **75.1% ± 2.3** (10 seed); chỉ LBP **64.3% ± 3.1**.
+
+**Không đổi mặc định** (vẫn màu + hình học, 67.1% ± 1.7) dù LBP vượt ngưỡng ~3 điểm: đề bài bắt đặc trưng màu và hình dạng.
+
+## 2026-12-03 — Ảnh mẫu và script mở app
+
+PR [#20](https://github.com/imxyanua/pet-classifier-knn/pull/20).
+
+**Thêm**
+- `assets/examples/`: 5 ảnh (một giống một ảnh) copy từ Oxford trong `data/`, chọn ảnh test seed 42 đoán đúng và mask IoU cao.
+- Tab Nhận dạng có mục **Ảnh mẫu**.
+- `run-app.bat` / `run-eval.bat` để mở app hoặc chạy đánh giá từ Explorer.
+
+Không đổi accuracy nhận dạng.
+
+## 2026-12-03 — Điểm bỏ phiếu theo giống
+
+PR [#19](https://github.com/imxyanua/pet-classifier-knn/pull/19).
+
+**Thêm**
+- `knn_vote_scores`: phiếu đều hoặc \(1/(d+\varepsilon)\), chuẩn hoá tổng 1, thứ tự `SELECTED_BREEDS`.
+- Tab Nhận dạng hiện thanh điểm 5 giống. Nhãn thắng vẫn do `knn_predict_one` (phá hòa bằng khoảng cách trung bình).
+
+Không đổi accuracy nhận dạng.
+
+## 2026-12-03 — App mặc định CV và nhận dạng trên luồng nền
+
+PR [#18](https://github.com/imxyanua/pet-classifier-knn/pull/18).
+
+**Thay đổi**
+- Mở app dùng \(k=19\), Manhattan, vote theo khoảng cách (CV `seed=42`); thanh \(k\) snap theo `K_CHOICES`.
+- **Nhận dạng** chạy trên luồng nền; disable Mở ảnh / Nhận dạng khi đang xử lý.
+
+Không đổi accuracy nhận dạng.
+
+## 2026-12-02 — Gallery ảnh test đoán sai
+
+PR [#17](https://github.com/imxyanua/pet-classifier-knn/pull/17).
+
+**Thêm**
+- `evaluate.py` ghi `docs/test_predictions.csv`: từng ảnh test của seed chi tiết (đường dẫn, nhãn thật/đoán, khoảng cách láng giềng gần nhất).
+- `docs/error_gallery.png`: tối đa 16 ảnh sai, overlay mask GrabCut, ưu tiên các cặp nhầm lẫn đã phân tích (Mau→Pug, Sphynx→Samoyed/Mau, giống khác→Pug).
+- Cấu hình gallery = `(metric, vote, k)` do CV chọn trên train; không chọn $k$ trên test.
+
+Không đổi accuracy nhận dạng.
+
+## 2026-11-23 — App láng giềng + xuất đánh giá
+
+PR [#10](https://github.com/imxyanua/pet-classifier-knn/pull/10).
+
+**Thêm**
+- Tab nhận dạng hiện **ảnh** các láng giềng gần nhất (tối đa 8) kèm nhãn và khoảng cách — hữu ích khi thuyết trình.
+- `evaluate.py --export-dir docs` (mặc định): ghi `docs/evaluation_summary.json`, vẽ lại `accuracy_k.png` và `confusion_matrix.png`.
+- `knn_predict_one` trả thêm chỉ số láng giềng trong tập train.
+
+Không đổi accuracy nhận dạng.
+
 ## 2026-11-23 — H trên pixel có màu
 
 PR [#9](https://github.com/imxyanua/pet-classifier-knn/pull/9).

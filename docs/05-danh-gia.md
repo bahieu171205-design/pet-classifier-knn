@@ -89,6 +89,16 @@ Giải thích:
 - **Egyptian Mau yếu nhất** (recall 47.5%): hay bị nhầm thành Pug, Samoyed hoặc Bombay. Nét phân biệt chính của Mau là **đốm**, tức kết cấu, mà vector hiện tại không mô tả.
 - **Sphynx → Samoyed** (7 ảnh) và **Sphynx → Egyptian Mau** (6 ảnh): da hồng nhạt có S thấp, V cao, gần với lông trắng/xám; Sphynx cũng là giống có mask dính nền nhiều nhất (xem [02-tien-xu-ly-va-phan-doan.md](02-tien-xu-ly-va-phan-doan.md)), nên màu nền sáng lẫn vào đặc trưng.
 
+`python evaluate.py` ghi `test_predictions.csv` (mọi ảnh test của seed chi tiết) và `error_gallery.png` (tối đa 16 ảnh sai, overlay mask xanh). Gallery lấy ít nhất một ảnh cho các cặp trên, rồi thêm các lỗi còn lại; khoảng cách nhỏ nghĩa là láng giềng train gần dù nhãn sai.
+
+![Ảnh test đoán sai](error_gallery.png)
+
+Ba kiểu lỗi hay gặp trên gallery:
+
+- **Egyptian Mau → Pug:** đốm không nằm trong HSV hay contour; mask có thể ổn mà vector vẫn gần Pug.
+- **Sphynx → Samoyed / Egyptian Mau:** da hồng/xám, S thấp, V cao; mask hay dính nền sáng nên màu nền lẫn vào đặc trưng.
+- **Giống khác → Pug:** mask Pug thường chỉ còn mặt, đám đặc trưng Pug rộng, hút ảnh lạ.
+
 ## Đóng góp của từng nhóm đặc trưng (ablation)
 
 Cùng quy trình (CV chọn tham số, 10 seed), chỉ thay đổi nhóm đặc trưng:
@@ -101,12 +111,22 @@ python evaluate.py --features color
 
 | Đặc trưng | Số chiều | Accuracy test (10 seed) |
 |---|---:|---:|
+| Màu + hình học + LBP | 70 | 75.1% ± 2.3 |
 | Màu + hình học + Hu | 67 | 66.6% ± 2.4 |
 | **Màu + hình học (mặc định)** | 60 | **67.1% ± 1.7** |
+| Chỉ LBP | 10 | 64.3% ± 3.1 |
 | Chỉ màu | 55 | 63.7% ± 2.5 |
 | Hình học + Hu | 12 | 32.4% ± 2.4 |
 | Chỉ hình học | 5 | 31.1% ± 3.5 |
 | Chỉ Hu moments | 7 | 29.3% ± 0.8 |
+
+LBP (thí nghiệm ngoài đề) đo bằng cùng protocol; JSON: [`texture_ablation.json`](texture_ablation.json), [`texture_only_ablation.json`](texture_only_ablation.json). Thêm LBP vào mặc định tăng **8.0 điểm**, vượt ngưỡng ~3 điểm ở [06](06-huong-cai-thien.md). Mặc định **vẫn màu + hình học** vì đề bắt hai nhóm đó; bật LBP khi demo:
+
+```bash
+python evaluate.py --features color,geometry,texture
+```
+
+`seed=42` với LBP: Manhattan, vote khoảng cách, $k=15$, test 74.0%. Egyptian Mau 26/40 (trước 24/40); Pug/Samoyed/Sphynx cũng tăng.
 
 Kết luận:
 

@@ -17,5 +17,9 @@ Hình minh họa dùng trong tài liệu:
 
 - [`segmentation.png`](segmentation.png): ảnh gốc, mask, ảnh chồng mask cho mỗi giống
 - [`segmentation_before_after.png`](segmentation_before_after.png): mask của cách khởi tạo GrabCut cũ và mới, các ảnh thay đổi nhiều nhất
-- [`accuracy_k.png`](accuracy_k.png): accuracy cross-validation trên tập train theo $k$, Euclidean và Manhattan, `seed=42`
-- [`confusion_matrix.png`](confusion_matrix.png): ma trận nhầm lẫn trên test với cấu hình CV chọn (Manhattan, vote theo khoảng cách, $k=19$, `seed=42`)
+- [`accuracy_k.png`](accuracy_k.png): accuracy cross-validation trên tập train theo $k$ (các metric), vote được CV chọn, `seed=42`
+- [`confusion_matrix.png`](confusion_matrix.png): ma trận nhầm lẫn trên test với cấu hình CV chọn
+- [`error_gallery.png`](error_gallery.png): một phần ảnh test đoán sai, overlay mask GrabCut, cùng cấu hình CV
+- [`test_predictions.csv`](test_predictions.csv): nhãn thật/đoán và khoảng cách láng giềng cho từng ảnh test (`seed=42`)
+- [`evaluation_summary.json`](evaluation_summary.json): kết quả `evaluate.py` (lưới CV, 10 seed, ma trận nhầm lẫn) — được ghi lại mỗi lần chạy
+- [`texture_ablation.json`](texture_ablation.json) / [`texture_only_ablation.json`](texture_only_ablation.json): thí nghiệm LBP (màu+hình+LBP và chỉ LBP)
