@@ -49,12 +49,27 @@ from knn.validation import prepare_features
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
 
+BG = "#101218"
+SURFACE = "#181c24"
+SURFACE_2 = "#222833"
+BORDER = "#2e3542"
+TEXT = "#e8ecf1"
+MUTED = "#8b95a8"
+ACCENT = "#6ea8ff"
+ACCENT_DIM = "#3d5a8a"
+ACCENT_2 = "#3ee0c2"
+WINNER = "#5eead4"
+PLOT_BG = "#181c24"
+
 
 def _whiten_axes(ax):
     """Vạch chia, số trên trục và viền khung màu trắng để đọc được trên nền tối."""
-    ax.tick_params(colors="white", which="both")
+    ax.tick_params(colors=MUTED, which="both")
     for spine in ax.spines.values():
-        spine.set_edgecolor("white")
+        spine.set_edgecolor(BORDER)
+    ax.yaxis.label.set_color(MUTED)
+    ax.xaxis.label.set_color(MUTED)
+    ax.title.set_color(TEXT)
 
 
 def bgr_to_pil(bgr, max_side=380):
@@ -65,12 +80,23 @@ def bgr_to_pil(bgr, max_side=380):
     return Image.fromarray(rgb).resize(size, Image.Resampling.LANCZOS)
 
 
+def _section_label(parent, text):
+    return ctk.CTkLabel(
+        parent,
+        text=text.upper(),
+        font=ctk.CTkFont(size=11, weight="bold"),
+        text_color=MUTED,
+        anchor="w",
+    )
+
+
 class PetClassifierApp(ctk.CTk):
     def __init__(self):
         super().__init__()
         self.title("Nhận dạng thú cưng · k-NN")
-        self.geometry("1180x760")
-        self.minsize(1020, 680)
+        self.geometry("1320x840")
+        self.minsize(1100, 720)
+        self.configure(fg_color=BG)
 
         self.X_full = None
         self.X = None
@@ -92,127 +118,253 @@ class PetClassifierApp(ctk.CTk):
         self.grid_rowconfigure(1, weight=1)
 
         header = ctk.CTkFrame(self, fg_color="transparent")
-        header.grid(row=0, column=0, sticky="ew", padx=18, pady=(16, 8))
-        ctk.CTkLabel(
-            header,
-            text="Nhận dạng thú cưng bằng k-NN",
-            font=ctk.CTkFont(size=22, weight="bold"),
-        ).pack(anchor="w")
-        ctk.CTkLabel(
-            header,
-            text="Tiền xử lý · phân đoạn · đặc trưng màu & hình dạng · k-NN tự cài",
-            text_color=("gray40", "gray70"),
-        ).pack(anchor="w")
+        header.grid(row=0, column=0, sticky="ew", padx=22, pady=(16, 10))
+        header.grid_columnconfigure(0, weight=1)
 
-        self.tabs = ctk.CTkTabview(self)
-        self.tabs.grid(row=1, column=0, sticky="nsew", padx=18, pady=(0, 8))
+        titles = ctk.CTkFrame(header, fg_color="transparent")
+        titles.grid(row=0, column=0, sticky="w")
+        ctk.CTkLabel(
+            titles,
+            text="Nhận dạng thú cưng",
+            font=ctk.CTkFont(size=24, weight="bold"),
+            text_color=TEXT,
+        ).pack(anchor="w")
+        ctk.CTkLabel(
+            titles,
+            text="Phân đoạn GrabCut  ·  Màu HSV & hình dạng  ·  k-NN tự cài",
+            text_color=MUTED,
+            font=ctk.CTkFont(size=13),
+        ).pack(anchor="w", pady=(2, 0))
+
+        self.cache_chip = ctk.CTkLabel(
+            header,
+            text="  Cache  ·  đang nạp…  ",
+            font=ctk.CTkFont(size=12),
+            text_color=MUTED,
+            fg_color=SURFACE_2,
+            corner_radius=12,
+            height=32,
+        )
+        self.cache_chip.grid(row=0, column=1, sticky="e", padx=(12, 0))
+
+        self.tabs = ctk.CTkTabview(
+            self,
+            fg_color=SURFACE,
+            segmented_button_fg_color=SURFACE_2,
+            segmented_button_selected_color=ACCENT_DIM,
+            segmented_button_selected_hover_color=ACCENT_DIM,
+            segmented_button_unselected_color=SURFACE_2,
+            corner_radius=14,
+        )
+        self.tabs.grid(row=1, column=0, sticky="nsew", padx=22, pady=(0, 8))
         self.tab_predict = self.tabs.add("Nhận dạng")
         self.tab_eval = self.tabs.add("Đánh giá")
         self._build_predict_tab()
         self._build_eval_tab()
 
-        self.status = ctk.CTkLabel(self, text="Sẵn sàng.", anchor="w")
-        self.status.grid(row=2, column=0, sticky="ew", padx=20, pady=(0, 12))
+        status_bar = ctk.CTkFrame(self, fg_color=SURFACE, corner_radius=10, height=36)
+        status_bar.grid(row=2, column=0, sticky="ew", padx=22, pady=(0, 14))
+        status_bar.grid_columnconfigure(1, weight=1)
+        self.status_dot = ctk.CTkLabel(status_bar, text="●", text_color=ACCENT_2, width=18)
+        self.status_dot.grid(row=0, column=0, padx=(12, 4), pady=6)
+        self.status = ctk.CTkLabel(
+            status_bar, text="Sẵn sàng.", anchor="w", text_color=MUTED, font=ctk.CTkFont(size=13)
+        )
+        self.status.grid(row=0, column=1, sticky="ew", pady=6, padx=(0, 12))
 
     def _build_predict_tab(self):
         tab = self.tab_predict
+        tab.configure(fg_color=SURFACE)
         tab.grid_columnconfigure(1, weight=1)
         tab.grid_rowconfigure(0, weight=1)
 
-        side = ctk.CTkFrame(tab, width=320)
-        side.grid(row=0, column=0, sticky="nsw", padx=(0, 12), pady=8)
-        side.grid_propagate(False)
+        side = ctk.CTkScrollableFrame(
+            tab, width=360, fg_color=BG, corner_radius=14, scrollbar_button_color=BORDER
+        )
+        side.grid(row=0, column=0, sticky="nsw", padx=(8, 12), pady=10)
 
-        self.open_btn = ctk.CTkButton(side, text="Mở ảnh…", command=self.open_image)
-        self.open_btn.pack(fill="x", padx=14, pady=(16, 8))
-        ctk.CTkLabel(side, text="Ảnh mẫu", anchor="w").pack(fill="x", padx=14)
+        actions = ctk.CTkFrame(side, fg_color=SURFACE_2, corner_radius=12)
+        actions.pack(fill="x", pady=(4, 10))
+        _section_label(actions, "Ảnh").pack(fill="x", padx=14, pady=(12, 8))
+        self.predict_btn = ctk.CTkButton(
+            actions,
+            text="Nhận dạng",
+            command=self.predict_current,
+            height=40,
+            corner_radius=10,
+            font=ctk.CTkFont(size=14, weight="bold"),
+            fg_color=ACCENT,
+            hover_color="#5b96e8",
+            text_color="#0b1220",
+        )
+        self.predict_btn.pack(fill="x", padx=14, pady=(0, 8))
+        self.open_btn = ctk.CTkButton(
+            actions,
+            text="Mở ảnh…",
+            command=self.open_image,
+            height=34,
+            corner_radius=10,
+            fg_color=SURFACE,
+            hover_color=BORDER,
+            border_width=1,
+            border_color=BORDER,
+            text_color=TEXT,
+        )
+        self.open_btn.pack(fill="x", padx=14, pady=(0, 8))
+        ctk.CTkLabel(actions, text="Ảnh mẫu", anchor="w", text_color=MUTED, font=ctk.CTkFont(size=12)).pack(
+            fill="x", padx=14
+        )
         self.example_menu = ctk.CTkOptionMenu(
-            side,
+            actions,
             values=[EXAMPLE_PLACEHOLDER] + [DISPLAY_NAMES[b] for b in SELECTED_BREEDS],
             command=self._on_example,
+            fg_color=SURFACE,
+            button_color=ACCENT_DIM,
+            button_hover_color=ACCENT,
+            dropdown_fg_color=SURFACE_2,
+            corner_radius=8,
         )
         self.example_menu.set(EXAMPLE_PLACEHOLDER)
-        self.example_menu.pack(fill="x", padx=14, pady=(0, 8))
-        self.predict_btn = ctk.CTkButton(side, text="Nhận dạng", command=self.predict_current)
-        self.predict_btn.pack(fill="x", padx=14, pady=(0, 14))
+        self.example_menu.pack(fill="x", padx=14, pady=(4, 14))
 
-        ctk.CTkLabel(side, text="Số láng giềng k", anchor="w").pack(fill="x", padx=14)
+        params = ctk.CTkFrame(side, fg_color=SURFACE_2, corner_radius=12)
+        params.pack(fill="x", pady=(0, 10))
+        _section_label(params, "Tham số k-NN").pack(fill="x", padx=14, pady=(12, 8))
+        k_row = ctk.CTkFrame(params, fg_color="transparent")
+        k_row.pack(fill="x", padx=14)
+        ctk.CTkLabel(k_row, text="Số láng giềng", anchor="w", text_color=TEXT).pack(side="left")
         self.k_var = ctk.IntVar(value=DEFAULT_K)
-        self.k_label = ctk.CTkLabel(side, text=f"k = {DEFAULT_K}")
-        self.k_label.pack(anchor="w", padx=14)
+        self.k_label = ctk.CTkLabel(
+            k_row,
+            text=f"k = {DEFAULT_K}",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            text_color=ACCENT,
+        )
+        self.k_label.pack(side="right")
         self.k_slider = ctk.CTkSlider(
-            side,
+            params,
             from_=1,
             to=max(K_CHOICES),
             number_of_steps=max(K_CHOICES) - 1,
             command=self._on_k_change,
+            progress_color=ACCENT,
+            button_color=TEXT,
+            button_hover_color=ACCENT,
         )
         self.k_slider.set(DEFAULT_K)
-        self.k_slider.pack(fill="x", padx=14, pady=(0, 12))
+        self.k_slider.pack(fill="x", padx=14, pady=(6, 12))
 
-        ctk.CTkLabel(side, text="Khoảng cách", anchor="w").pack(fill="x", padx=14)
+        ctk.CTkLabel(params, text="Khoảng cách", anchor="w", text_color=MUTED, font=ctk.CTkFont(size=12)).pack(
+            fill="x", padx=14
+        )
         self.metric_seg = ctk.CTkSegmentedButton(
-            side, values=list(METRIC_LABELS.keys())
+            params,
+            values=list(METRIC_LABELS.keys()),
+            fg_color=SURFACE,
+            selected_color=ACCENT_DIM,
+            selected_hover_color=ACCENT,
+            unselected_color=SURFACE,
+            unselected_hover_color=BORDER,
         )
         self.metric_seg.set(display_name(METRIC_LABELS, DEFAULT_METRIC))
-        self.metric_seg.pack(fill="x", padx=14, pady=(4, 8))
+        self.metric_seg.pack(fill="x", padx=14, pady=(4, 10))
 
-        ctk.CTkLabel(side, text="Vote", anchor="w").pack(fill="x", padx=14)
-        self.vote_seg = ctk.CTkSegmentedButton(side, values=list(VOTE_LABELS.keys()))
+        ctk.CTkLabel(params, text="Vote", anchor="w", text_color=MUTED, font=ctk.CTkFont(size=12)).pack(
+            fill="x", padx=14
+        )
+        self.vote_seg = ctk.CTkSegmentedButton(
+            params,
+            values=list(VOTE_LABELS.keys()),
+            fg_color=SURFACE,
+            selected_color=ACCENT_DIM,
+            selected_hover_color=ACCENT,
+            unselected_color=SURFACE,
+            unselected_hover_color=BORDER,
+        )
         self.vote_seg.set(display_name(VOTE_LABELS, DEFAULT_VOTE))
-        self.vote_seg.pack(fill="x", padx=14, pady=(4, 8))
+        self.vote_seg.pack(fill="x", padx=14, pady=(4, 10))
 
         self.texture_var = ctk.BooleanVar(value=False)
         self.texture_check = ctk.CTkCheckBox(
-            side,
+            params,
             text="LBP kết cấu (thí nghiệm)",
             variable=self.texture_var,
             command=self._on_texture_toggle,
+            fg_color=ACCENT,
+            hover_color="#5b96e8",
+            checkmark_color="#0b1220",
+            text_color=TEXT,
         )
         self.texture_check.pack(anchor="w", padx=14, pady=(0, 4))
         ctk.CTkLabel(
-            side,
+            params,
             text="Ngoài đề. 10 seed: 75.1% ± 2.3 nếu bật.",
-            text_color=("gray40", "gray70"),
+            text_color=MUTED,
             font=ctk.CTkFont(size=11),
             anchor="w",
-        ).pack(fill="x", padx=14, pady=(0, 12))
+        ).pack(fill="x", padx=14, pady=(0, 14))
 
+        result = ctk.CTkFrame(side, fg_color=SURFACE_2, corner_radius=12)
+        result.pack(fill="x", pady=(0, 8))
+        _section_label(result, "Kết quả").pack(fill="x", padx=14, pady=(12, 4))
         self.result_title = ctk.CTkLabel(
-            side, text="Chưa có dự đoán", font=ctk.CTkFont(size=18, weight="bold")
+            result,
+            text="Chưa có dự đoán",
+            font=ctk.CTkFont(size=22, weight="bold"),
+            text_color=TEXT,
+            anchor="w",
         )
-        self.result_title.pack(anchor="w", padx=14, pady=(8, 4))
+        self.result_title.pack(fill="x", padx=14, pady=(0, 2))
+        self.result_meta = ctk.CTkLabel(
+            result,
+            text="Chọn ảnh mẫu hoặc mở file, rồi nhấn Nhận dạng.",
+            text_color=MUTED,
+            font=ctk.CTkFont(size=12),
+            anchor="w",
+        )
+        self.result_meta.pack(fill="x", padx=14, pady=(0, 10))
 
-        vote_frame = ctk.CTkFrame(side, fg_color="transparent")
+        vote_frame = ctk.CTkFrame(result, fg_color="transparent")
         vote_frame.pack(fill="x", padx=14, pady=(0, 8))
-        ctk.CTkLabel(vote_frame, text="Điểm bỏ phiếu", anchor="w").pack(fill="x")
+        ctk.CTkLabel(vote_frame, text="Điểm bỏ phiếu", anchor="w", text_color=TEXT).pack(fill="x")
         ctk.CTkLabel(
             vote_frame,
-            text="Tổng phiếu = 1. Không phải xác suất đã hiệu chuẩn.",
-            text_color=("gray40", "gray70"),
+            text="Tổng = 1. Không phải xác suất đã hiệu chuẩn.",
+            text_color=MUTED,
             font=ctk.CTkFont(size=11),
             anchor="w",
-        ).pack(fill="x", pady=(0, 4))
+        ).pack(fill="x", pady=(0, 6))
         self.vote_bars = []
         for breed in SELECTED_BREEDS:
             row = ctk.CTkFrame(vote_frame, fg_color="transparent")
-            row.pack(fill="x", pady=1)
-            name = ctk.CTkLabel(row, text=DISPLAY_NAMES[breed], width=88, anchor="w")
+            row.pack(fill="x", pady=2)
+            name = ctk.CTkLabel(
+                row, text=DISPLAY_NAMES[breed], width=92, anchor="w", text_color=TEXT, font=ctk.CTkFont(size=13)
+            )
             name.pack(side="left")
-            bar = ctk.CTkProgressBar(row, height=12)
-            bar.pack(side="left", fill="x", expand=True, padx=6)
-            pct = ctk.CTkLabel(row, text="—", width=36, anchor="e")
+            bar = ctk.CTkProgressBar(
+                row, height=14, corner_radius=7, fg_color=SURFACE, progress_color=ACCENT_DIM
+            )
+            bar.pack(side="left", fill="x", expand=True, padx=8)
+            pct = ctk.CTkLabel(row, text="—", width=40, anchor="e", text_color=MUTED, font=ctk.CTkFont(size=12))
             pct.pack(side="right")
             self.vote_bars.append((breed, name, bar, pct))
         self._reset_vote_bars()
 
-        self.neighbor_box = ctk.CTkTextbox(side, height=110)
-        self.neighbor_box.pack(fill="both", expand=True, padx=14, pady=(0, 16))
-        self.neighbor_box.insert("1.0", "Mở một ảnh rồi nhấn Nhận dạng.")
+        self.neighbor_box = ctk.CTkTextbox(
+            result,
+            height=88,
+            fg_color=SURFACE,
+            text_color=MUTED,
+            corner_radius=8,
+            font=ctk.CTkFont(size=12),
+        )
+        self.neighbor_box.pack(fill="x", padx=14, pady=(4, 14))
+        self.neighbor_box.insert("1.0", "Danh sách k láng giềng sẽ hiện ở đây.")
         self.neighbor_box.configure(state="disabled")
 
         images = ctk.CTkFrame(tab, fg_color="transparent")
-        images.grid(row=0, column=1, sticky="nsew", pady=8)
+        images.grid(row=0, column=1, sticky="nsew", pady=10, padx=(0, 8))
         images.grid_columnconfigure((0, 1), weight=1)
         images.grid_rowconfigure(0, weight=1)
         images.grid_rowconfigure(1, weight=0)
@@ -222,56 +374,106 @@ class PetClassifierApp(ctk.CTk):
         self.orig_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 8))
         self.seg_frame.grid(row=0, column=1, sticky="nsew")
 
-        neighbors = ctk.CTkFrame(images)
+        neighbors = ctk.CTkFrame(images, fg_color=SURFACE_2, corner_radius=14)
         neighbors.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(10, 0))
-        ctk.CTkLabel(neighbors, text="Láng giềng gần nhất (ảnh train)").pack(
-            anchor="w", padx=12, pady=(8, 4)
+        _section_label(neighbors, "Láng giềng gần nhất  ·  tập train").pack(
+            anchor="w", padx=14, pady=(12, 6)
         )
         self.neighbor_strip = ctk.CTkScrollableFrame(
-            neighbors, orientation="horizontal", height=150
+            neighbors,
+            orientation="horizontal",
+            height=158,
+            fg_color=SURFACE,
+            corner_radius=10,
+            scrollbar_button_color=BORDER,
         )
-        self.neighbor_strip.pack(fill="x", padx=8, pady=(0, 8))
+        self.neighbor_strip.pack(fill="x", padx=10, pady=(0, 12))
         self.neighbor_thumbs = []
         self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
 
     def _image_card(self, parent, title):
-        card = ctk.CTkFrame(parent)
-        ctk.CTkLabel(card, text=title).pack(anchor="w", padx=12, pady=(10, 4))
-        label = ctk.CTkLabel(card, text="Chưa chọn ảnh", width=400, height=400)
+        card = ctk.CTkFrame(parent, fg_color=SURFACE_2, corner_radius=14)
+        _section_label(card, title).pack(anchor="w", padx=14, pady=(12, 6))
+        label = ctk.CTkLabel(
+            card,
+            text="Chưa chọn ảnh",
+            width=420,
+            height=360,
+            text_color=MUTED,
+            fg_color=SURFACE,
+            corner_radius=10,
+        )
         label.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        return card, label
+
+    def _kpi(self, parent, caption, value):
+        card = ctk.CTkFrame(parent, fg_color=SURFACE_2, corner_radius=12)
+        ctk.CTkLabel(card, text=caption.upper(), text_color=MUTED, font=ctk.CTkFont(size=11, weight="bold")).pack(
+            anchor="w", padx=14, pady=(12, 0)
+        )
+        label = ctk.CTkLabel(
+            card, text=value, font=ctk.CTkFont(size=22, weight="bold"), text_color=TEXT, anchor="w"
+        )
+        label.pack(fill="x", padx=14, pady=(2, 12))
         return card, label
 
     def _build_eval_tab(self):
         tab = self.tab_eval
+        tab.configure(fg_color=SURFACE)
         tab.grid_columnconfigure(0, weight=1)
-        tab.grid_rowconfigure(2, weight=1)
+        tab.grid_rowconfigure(3, weight=1)
 
         bar = ctk.CTkFrame(tab, fg_color="transparent")
-        bar.grid(row=0, column=0, sticky="ew", pady=(8, 4))
+        bar.grid(row=0, column=0, sticky="ew", pady=(10, 8), padx=8)
         self.eval_btn = ctk.CTkButton(
-            bar, text="Trích đặc trưng & đánh giá", command=self.start_evaluate
+            bar,
+            text="Trích đặc trưng & đánh giá",
+            command=self.start_evaluate,
+            height=36,
+            corner_radius=10,
+            fg_color=ACCENT,
+            hover_color="#5b96e8",
+            text_color="#0b1220",
+            font=ctk.CTkFont(weight="bold"),
         )
         self.eval_btn.pack(side="left")
         self.rebuild_btn = ctk.CTkButton(
             bar,
             text="Tính lại đặc trưng",
-            fg_color="transparent",
+            fg_color=SURFACE_2,
+            hover_color=BORDER,
             border_width=1,
+            border_color=BORDER,
+            text_color=TEXT,
+            height=36,
+            corner_radius=10,
             command=lambda: self.start_evaluate(force=True),
         )
         self.rebuild_btn.pack(side="left", padx=8)
 
-        self.progress = ctk.CTkProgressBar(tab)
-        self.progress.grid(row=1, column=0, sticky="ew", pady=(0, 8))
+        self.progress = ctk.CTkProgressBar(tab, progress_color=ACCENT, fg_color=SURFACE_2, height=8)
+        self.progress.grid(row=1, column=0, sticky="ew", pady=(0, 8), padx=8)
         self.progress.set(0)
 
+        kpis = ctk.CTkFrame(tab, fg_color="transparent")
+        kpis.grid(row=2, column=0, sticky="ew", padx=8, pady=(0, 8))
+        kpis.grid_columnconfigure((0, 1, 2), weight=1)
+        acc_card, self.kpi_acc = self._kpi(kpis, "Accuracy test", "—")
+        k_card, self.kpi_k = self._kpi(kpis, "k đang chọn", str(DEFAULT_K))
+        dim_card, self.kpi_dim = self._kpi(kpis, "Số chiều", "—")
+        acc_card.grid(row=0, column=0, sticky="ew", padx=(0, 8))
+        k_card.grid(row=0, column=1, sticky="ew", padx=(0, 8))
+        dim_card.grid(row=0, column=2, sticky="ew")
+
         body = ctk.CTkFrame(tab, fg_color="transparent")
-        body.grid(row=2, column=0, sticky="nsew")
+        body.grid(row=3, column=0, sticky="nsew", padx=8, pady=(0, 8))
         body.grid_columnconfigure(0, weight=1)
         body.grid_columnconfigure(1, weight=1)
         body.grid_rowconfigure(1, weight=1)
 
-        self.metrics_text = ctk.CTkTextbox(body, height=110)
+        self.metrics_text = ctk.CTkTextbox(
+            body, height=88, fg_color=SURFACE_2, text_color=MUTED, corner_radius=10, font=ctk.CTkFont(size=12)
+        )
         self.metrics_text.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
         self.metrics_text.insert(
             "1.0",
@@ -280,8 +482,8 @@ class PetClassifierApp(ctk.CTk):
         )
         self.metrics_text.configure(state="disabled")
 
-        self.acc_canvas_host = ctk.CTkFrame(body)
-        self.cm_canvas_host = ctk.CTkFrame(body)
+        self.acc_canvas_host = ctk.CTkFrame(body, fg_color=SURFACE_2, corner_radius=12)
+        self.cm_canvas_host = ctk.CTkFrame(body, fg_color=SURFACE_2, corner_radius=12)
         self.acc_canvas_host.grid(row=1, column=0, sticky="nsew", padx=(0, 8))
         self.cm_canvas_host.grid(row=1, column=1, sticky="nsew")
         self.acc_canvas = None
@@ -322,9 +524,9 @@ class PetClassifierApp(ctk.CTk):
     def _reset_vote_bars(self):
         for _breed, name, bar, pct in self.vote_bars:
             bar.set(0)
-            bar.configure(progress_color=("gray70", "gray45"))
-            name.configure(font=ctk.CTkFont(size=13))
-            pct.configure(text="—")
+            bar.configure(progress_color=ACCENT_DIM)
+            name.configure(font=ctk.CTkFont(size=13), text_color=TEXT)
+            pct.configure(text="—", text_color=MUTED)
 
     def _show_vote_scores(self, scores, winner):
         for i, (breed, name, bar, pct) in enumerate(self.vote_bars):
@@ -332,11 +534,13 @@ class PetClassifierApp(ctk.CTk):
             bar.set(value)
             pct.configure(text=f"{value * 100:.0f}%")
             if breed == winner:
-                bar.configure(progress_color="#5ea1ff")
-                name.configure(font=ctk.CTkFont(size=13, weight="bold"))
+                bar.configure(progress_color=WINNER)
+                name.configure(font=ctk.CTkFont(size=13, weight="bold"), text_color=WINNER)
+                pct.configure(text_color=WINNER)
             else:
-                bar.configure(progress_color=("gray70", "gray45"))
-                name.configure(font=ctk.CTkFont(size=13))
+                bar.configure(progress_color=ACCENT_DIM)
+                name.configure(font=ctk.CTkFont(size=13), text_color=TEXT)
+                pct.configure(text_color=MUTED)
 
     def _metric(self):
         return METRIC_LABELS[self.metric_seg.get()]
@@ -346,6 +550,8 @@ class PetClassifierApp(ctk.CTk):
 
     def _set_status(self, text):
         self.status.configure(text=text)
+        busy = "Đang" in text or "thất bại" in text.lower()
+        self.status_dot.configure(text_color="#f0c674" if busy else ACCENT_2)
 
     def _set_textbox(self, box, text):
         box.configure(state="normal")
@@ -364,7 +570,9 @@ class PetClassifierApp(ctk.CTk):
             child.destroy()
         self.neighbor_thumbs = []
         if placeholder:
-            ctk.CTkLabel(self.neighbor_strip, text=placeholder).pack(padx=8, pady=40)
+            ctk.CTkLabel(
+                self.neighbor_strip, text=placeholder, text_color=MUTED, font=ctk.CTkFont(size=13)
+            ).pack(padx=16, pady=48)
 
     def _show_neighbor_thumbs(self, train_local_indices, labels, dists):
         """train_local_indices: chỉ số trong tập train (self.train_idx)."""
@@ -379,30 +587,34 @@ class PetClassifierApp(ctk.CTk):
                 bgr = load_bgr(path)
             except Exception:
                 continue
-            card = ctk.CTkFrame(self.neighbor_strip, width=120)
-            card.pack(side="left", padx=6, pady=4)
+            card = ctk.CTkFrame(
+                self.neighbor_strip, width=128, fg_color=SURFACE_2, corner_radius=10
+            )
+            card.pack(side="left", padx=6, pady=6)
             card.pack_propagate(False)
-            pil = bgr_to_pil(bgr, max_side=110)
+            pil = bgr_to_pil(bgr, max_side=112)
             thumb = ctk.CTkImage(light_image=pil, dark_image=pil, size=pil.size)
             self.neighbor_thumbs.append(thumb)
-            ctk.CTkLabel(card, image=thumb, text="").pack(padx=4, pady=(4, 0))
+            ctk.CTkLabel(card, image=thumb, text="").pack(padx=6, pady=(8, 0))
             caption = (
                 f"{i + 1}. {DISPLAY_NAMES.get(labels[i], labels[i])}\n"
                 f"d={dists[i]:.2f}"
             )
-            ctk.CTkLabel(card, text=caption, font=ctk.CTkFont(size=11)).pack(
-                padx=4, pady=(2, 6)
-            )
+            ctk.CTkLabel(
+                card, text=caption, font=ctk.CTkFont(size=11), text_color=MUTED
+            ).pack(padx=6, pady=(4, 8))
 
     def _try_load_cache(self):
         cached = load_feature_cache()
         if cached is None:
+            self.cache_chip.configure(text="  Cache  ·  chưa có  ", text_color="#f0c674")
             self._set_status(
                 "Chưa có cache đặc trưng. Mở tab Đánh giá rồi nhấn Trích đặc trưng & đánh giá."
             )
             return
         X, y, paths = cached
         self._store_dataset(X, y, paths)
+        self.cache_chip.configure(text=f"  Cache  ·  {len(y)} mẫu  ", text_color=WINNER)
         self._set_status(
             f"Đã nạp {len(y)} mẫu từ cache. Có thể nhận dạng hoặc đánh giá lại."
         )
@@ -445,7 +657,8 @@ class PetClassifierApp(ctk.CTk):
             self.current_path = path
             self._show_bgr(self.orig_label, img, "orig")
             self._show_bgr(self.seg_label, overlay_mask(img, mask), "seg")
-            self.result_title.configure(text=os.path.basename(path))
+            self.result_title.configure(text=os.path.basename(path), text_color=TEXT)
+            self.result_meta.configure(text="Nhấn Nhận dạng để dự đoán giống.")
             self._set_textbox(self.neighbor_box, "Nhấn Nhận dạng để dự đoán giống.")
             self._reset_vote_bars()
             self._clear_neighbor_thumbs("Chưa nhận dạng — láng giềng sẽ hiện ở đây.")
@@ -526,8 +739,11 @@ class PetClassifierApp(ctk.CTk):
         self._show_bgr(self.orig_label, payload["img"], "orig")
         self._show_bgr(self.seg_label, payload["preview"], "seg")
         pred = payload["pred"]
-        self.result_title.configure(text=DISPLAY_NAMES.get(pred, pred))
+        self.result_title.configure(text=DISPLAY_NAMES.get(pred, pred), text_color=WINNER)
         group_note = " · LBP" if "texture" in payload["groups"] else ""
+        self.result_meta.configure(
+            text=f"k = {payload['k']}  ·  {payload['metric_ui']}  ·  {payload['vote_ui']}{group_note}"
+        )
         lines = [
             f"k = {payload['k']} · {payload['metric_ui']} · {payload['vote_ui']}{group_note}",
             "",
@@ -650,6 +866,9 @@ class PetClassifierApp(ctk.CTk):
                 f"k={k}:{s * 100:.1f}%" for k, s in zip(K_CHOICES, payload["k_scores"])
             ),
         ]
+        self.kpi_acc.configure(text=f"{payload['acc'] * 100:.1f}%")
+        self.kpi_k.configure(text=str(payload["active_k"]))
+        self.kpi_dim.configure(text=str(payload.get("n_dims", "—")))
         self._set_textbox(self.metrics_text, "\n".join(lines))
         self._draw_accuracy(payload["k_scores"])
         self._draw_confusion(payload["cm"])
@@ -669,13 +888,13 @@ class PetClassifierApp(ctk.CTk):
 
     def _draw_accuracy(self, scores):
         fig = Figure(figsize=(5.2, 3.6), dpi=100)
-        fig.patch.set_facecolor("#2b2b2b")
+        fig.patch.set_facecolor(PLOT_BG)
         ax = fig.add_subplot(111)
-        ax.set_facecolor("#2b2b2b")
-        ax.plot(K_CHOICES, [s * 100 for s in scores], marker="o", color="#5ea1ff")
-        ax.set_title("Ảnh hưởng của k", color="white")
-        ax.set_xlabel("k", color="white")
-        ax.set_ylabel("Accuracy (%)", color="white")
+        ax.set_facecolor(PLOT_BG)
+        ax.plot(K_CHOICES, [s * 100 for s in scores], marker="o", color=ACCENT, linewidth=2)
+        ax.set_title("Ảnh hưởng của k")
+        ax.set_xlabel("k")
+        ax.set_ylabel("Accuracy (%)")
         _whiten_axes(ax)
         ax.grid(True, alpha=0.25)
         fig.tight_layout()
@@ -683,18 +902,18 @@ class PetClassifierApp(ctk.CTk):
 
     def _draw_confusion(self, cm):
         fig = Figure(figsize=(5.2, 3.6), dpi=100)
-        fig.patch.set_facecolor("#2b2b2b")
+        fig.patch.set_facecolor(PLOT_BG)
         ax = fig.add_subplot(111)
-        ax.set_facecolor("#2b2b2b")
+        ax.set_facecolor(PLOT_BG)
         im = ax.imshow(cm, cmap="Blues")
         labels = [DISPLAY_NAMES[c] for c in SELECTED_BREEDS]
         ax.set_xticks(range(len(labels)))
         ax.set_yticks(range(len(labels)))
-        ax.set_xticklabels(labels, rotation=30, ha="right", color="white", fontsize=8)
-        ax.set_yticklabels(labels, color="white", fontsize=8)
-        ax.set_xlabel("Dự đoán", color="white")
-        ax.set_ylabel("Thực tế", color="white")
-        ax.set_title("Ma trận nhầm lẫn", color="white")
+        ax.set_xticklabels(labels, rotation=30, ha="right", color=MUTED, fontsize=8)
+        ax.set_yticklabels(labels, color=MUTED, fontsize=8)
+        ax.set_xlabel("Dự đoán")
+        ax.set_ylabel("Thực tế")
+        ax.set_title("Ma trận nhầm lẫn")
         vmax = max(int(cm.max()), 1)
         for i in range(cm.shape[0]):
             for j in range(cm.shape[1]):
@@ -703,7 +922,7 @@ class PetClassifierApp(ctk.CTk):
         _whiten_axes(ax)
         cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
         _whiten_axes(cbar.ax)
-        cbar.outline.set_edgecolor("white")
+        cbar.outline.set_edgecolor(BORDER)
         fig.tight_layout()
         self._embed_fig(self.cm_canvas_host, fig, "cm_canvas")
 

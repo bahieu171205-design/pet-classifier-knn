@@ -19,6 +19,15 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — Làm lại giao diện app
+
+PR [#24](https://github.com/imxyanua/pet-classifier-knn/pull/24).
+
+**Thay đổi**
+- Theme tối riêng (nền `#101218`), card góc bo, nút Nhận dạng nổi, sidebar cuộn được.
+- Header có chip cache; tab Đánh giá có 3 thẻ số (accuracy, k, số chiều).
+- Không đổi pipeline / accuracy.
+
 ## 2026-12-03 — App bật LBP thí nghiệm
 
 PR [#23](https://github.com/imxyanua/pet-classifier-knn/pull/23).
