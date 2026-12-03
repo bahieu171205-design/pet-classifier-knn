@@ -7,3 +7,4 @@ raw_data/annotations/
 venv/
 .vscode/
 vscode/
+graphify-out/
