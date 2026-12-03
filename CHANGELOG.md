@@ -21,7 +21,7 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-02 — Gallery ảnh test đoán sai
 
-PR [#16](https://github.com/imxyanua/pet-classifier-knn/pull/16).
+PR [#17](https://github.com/imxyanua/pet-classifier-knn/pull/17).
 
 **Thêm**
 - `evaluate.py` ghi `docs/test_predictions.csv`: từng ảnh test của seed chi tiết (đường dẫn, nhãn thật/đoán, khoảng cách láng giềng gần nhất).
