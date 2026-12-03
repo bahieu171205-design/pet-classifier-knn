@@ -22,6 +22,8 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## 2026-12-03 — Mở ảnh trên luồng nền
 
+PR [#27](https://github.com/imxyanua/pet-classifier-knn/pull/27).
+
 **Sửa**
 - Mở ảnh / ảnh mẫu chạy GrabCut trên luồng nền; cửa sổ không đơ khi chọn file.
 
