@@ -279,6 +279,8 @@ Rồi mở app:
 python app.py
 ```
 
+Giao diện tối, hai tab. Tab Nhận dạng: cột trái (ảnh, tham số, kết quả), cột phải (ảnh gốc / mask, láng giềng).
+
 Trên Windows có thể double-click `run-app.bat` (hoặc `run-eval.bat` để đánh giá lại).
 
 **Tab Nhận dạng**
