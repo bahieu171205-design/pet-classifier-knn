@@ -10,6 +10,19 @@ TRIMAP_DIR = os.path.join(RAW_DIR, "annotations", "trimaps")
 CACHE_PATH = os.path.join(ROOT_DIR, "features_cache.npz")
 DOCS_DIR = os.path.join(ROOT_DIR, "docs")
 EVAL_JSON_PATH = os.path.join(DOCS_DIR, "evaluation_summary.json")
+EXAMPLES_DIR = os.path.join(ROOT_DIR, "assets", "examples")
+EXAMPLE_FILES = {
+    "pug": "pug.jpg",
+    "samoyed": "samoyed.jpg",
+    "Bombay": "bombay.jpg",
+    "Egyptian_Mau": "egyptian_mau.jpg",
+    "Sphynx": "sphynx.jpg",
+}
+EXAMPLE_PLACEHOLDER = "Chọn giống…"
+
+
+def example_path(breed):
+    return os.path.join(EXAMPLES_DIR, EXAMPLE_FILES[breed])
 
 SELECTED_BREEDS = [
     "pug",

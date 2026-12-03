@@ -19,6 +19,17 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 
 ## [Chưa phát hành]
 
+## 2026-12-03 — Ảnh mẫu và script mở app
+
+Issue [#14](https://github.com/imxyanua/pet-classifier-knn/issues/14).
+
+**Thêm**
+- `assets/examples/`: 5 ảnh (một giống một ảnh) copy từ Oxford trong `data/`, chọn ảnh test seed 42 đoán đúng và mask IoU cao.
+- Tab Nhận dạng có mục **Ảnh mẫu**.
+- `run-app.bat` / `run-eval.bat` để mở app hoặc chạy đánh giá từ Explorer.
+
+Không đổi accuracy nhận dạng.
+
 ## 2026-12-03 — Điểm bỏ phiếu theo giống
 
 PR [#19](https://github.com/imxyanua/pet-classifier-knn/pull/19).

@@ -18,11 +18,13 @@ from config import (
     DEFAULT_METRIC,
     DEFAULT_VOTE,
     DISPLAY_NAMES,
+    EXAMPLE_PLACEHOLDER,
     K_CHOICES,
     METRIC_LABELS,
     SELECTED_BREEDS,
     VOTE_LABELS,
     display_name,
+    example_path,
     snap_k,
 )
 from dataset import load_feature_cache, load_or_extract
@@ -122,6 +124,14 @@ class PetClassifierApp(ctk.CTk):
 
         self.open_btn = ctk.CTkButton(side, text="Mở ảnh…", command=self.open_image)
         self.open_btn.pack(fill="x", padx=14, pady=(16, 8))
+        ctk.CTkLabel(side, text="Ảnh mẫu", anchor="w").pack(fill="x", padx=14)
+        self.example_menu = ctk.CTkOptionMenu(
+            side,
+            values=[EXAMPLE_PLACEHOLDER] + [DISPLAY_NAMES[b] for b in SELECTED_BREEDS],
+            command=self._on_example,
+        )
+        self.example_menu.set(EXAMPLE_PLACEHOLDER)
+        self.example_menu.pack(fill="x", padx=14, pady=(0, 8))
         self.predict_btn = ctk.CTkButton(side, text="Nhận dạng", command=self.predict_current)
         self.predict_btn.pack(fill="x", padx=14, pady=(0, 14))
 
@@ -272,6 +282,7 @@ class PetClassifierApp(ctk.CTk):
         state = "disabled" if busy else "normal"
         self.open_btn.configure(state=state)
         self.predict_btn.configure(state=state)
+        self.example_menu.configure(state=state)
 
     def _reset_vote_bars(self):
         for _breed, name, bar, pct in self.vote_bars:
@@ -376,6 +387,24 @@ class PetClassifierApp(ctk.CTk):
         )
         if not path:
             return
+        self.example_menu.set(EXAMPLE_PLACEHOLDER)
+        self._load_image_path(path)
+
+    def _on_example(self, choice):
+        if self.predict_running or choice == EXAMPLE_PLACEHOLDER:
+            return
+        breed = next(b for b, name in DISPLAY_NAMES.items() if name == choice)
+        path = example_path(breed)
+        if not os.path.isfile(path):
+            messagebox.showerror(
+                "Thiếu ảnh mẫu",
+                f"Không thấy {path}. Kiểm tra thư mục assets/examples/.",
+            )
+            self.example_menu.set(EXAMPLE_PLACEHOLDER)
+            return
+        self._load_image_path(path)
+
+    def _load_image_path(self, path):
         try:
             bgr = load_bgr(path)
             img, mask = segment_pet(bgr)

@@ -263,13 +263,25 @@ Test kiểm tra k-NN trên dữ liệu tự tạo, quy tắc phá hòa, chuẩn 
 
 ## Desktop app
 
+Lần đầu (cache đặc trưng):
+
+```bash
+pip install -r requirements.txt
+python evaluate.py
+```
+
+Rồi mở app:
+
 ```bash
 python app.py
 ```
 
+Trên Windows có thể double-click `run-app.bat` (hoặc `run-eval.bat` để đánh giá lại).
+
 **Tab Nhận dạng**
 
 - Mở app: **k = 19**, Manhattan, vote theo khoảng cách — cấu hình CV `seed=42`. Vẫn đổi được để khảo sát; thanh \(k\) bám các giá trị trong lưới `evaluate.py`.
+- **Ảnh mẫu**: chọn một trong 5 giống (`assets/examples/`) để demo, không cần tìm trong `data/`
 - **Mở ảnh…**: chọn một ảnh bất kỳ; app hiển thị ảnh gốc và vùng đối tượng sau phân đoạn
 - thanh trượt **k**, chọn khoảng cách (Euclidean / Manhattan / Cosine / Chi-square) và kiểu vote
 - **Nhận dạng**: chạy trên luồng nền (cửa sổ không đơ); hiện giống dự đoán, **điểm bỏ phiếu** 5 giống (tổng = 1, không phải xác suất), danh sách k láng giềng kèm khoảng cách, và **ảnh** các láng giềng gần nhất (tối đa 8)
