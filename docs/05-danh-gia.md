@@ -11,7 +11,7 @@ Code: [`knn/evaluate.py`](../knn/evaluate.py); các hàm metric trong [`knn/knn.
 
 Lý do của từng bước được giải thích ở [04-knn.md](04-knn.md), mục "Chọn k bằng cross-validation". Tóm tắt: tập test không tham gia vào bất kỳ quyết định nào, nên accuracy trên test là ước lượng không thiên lệch cho ảnh mới. Lặp nhiều seed cho biết con số đó dao động bao nhiêu.
 
-Đặc trưng mặc định: màu + hình học, 60 chiều (xem [03-dac-trung.md](03-dac-trung.md)).
+Đặc trưng mặc định: màu + hình học + LBP, 70 chiều (xem [03-dac-trung.md](03-dac-trung.md)). `--features color,geometry` để so với pipeline chỉ màu+hình.
 
 ### Các thước đo
 
@@ -40,11 +40,11 @@ Accuracy chung có thể che mất một lớp yếu; các thước đo theo l�
 
 | | Accuracy trên test |
 |---|---:|
-| Trung bình 10 seed | **67.1% ± 1.7%** |
-| Thấp nhất / cao nhất | 65.0% / 71.0% |
-| `seed=42` | 68.0% |
+| Trung bình 10 seed | **75.1% ± 2.3%** |
+| Thấp nhất / cao nhất | 71.0% / 78.5% |
+| `seed=42` | 74.0% |
 
-CV chọn **Manhattan + vote theo khoảng cách ở cả 10 seed**. Giá trị $k$ được chọn: 25 (5 lần), 19 (3), 13 (1), 15 (1 lần). Cosine và χ² có trong lưới tìm kiếm nhưng không bao giờ thắng.
+CV chọn **Manhattan + vote theo khoảng cách ở cả 10 seed**. Giá trị $k$ được chọn: 11 (4 lần), 15 (2), 19 (2), 13 (1), 9 (1). Cosine và χ² có trong lưới tìm kiếm nhưng không bao giờ thắng.
 
 Khoảng dao động 62.0%–72.0% vẫn đáng kể. Nguyên nhân chính là tập test nhỏ: với 200 ảnh, mỗi ảnh đúng/sai thay đổi accuracy 0.5 điểm, và việc ảnh "khó" (phân đoạn lỗi) rơi vào test nhiều hay ít phụ thuộc may rủi. Vì vậy **chênh lệch dưới khoảng 3–4 điểm giữa hai phương án không đủ để kết luận phương án nào tốt hơn**; bằng chứng mạnh hơn là CV tăng nhất quán (vote theo khoảng cách thắng vote đều trên lưới $k$).
 
@@ -58,35 +58,35 @@ Bảng dưới là **vote theo khoảng cách** (`seed=42`), vì CV luôn chọn
 
 | $k$ | 1 | 3 | 5 | 7 | 9 | 11 | 13 | 15 | 19 | 25 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Euclidean | 58.5 | 61.1 | 61.5 | 63.0 | 63.9 | 63.4 | 63.3 | 64.1 | 63.5 | 64.6 |
-| Manhattan | 59.9 | 62.8 | 64.6 | 65.9 | 66.0 | 66.6 | 66.4 | **66.8** | 66.4 | 65.8 |
-| Cosine | 57.8 | 62.1 | 62.6 | 63.5 | 65.0 | 63.6 | 63.3 | 64.4 | 63.8 | 63.6 |
-| Chi-square | 53.6 | 55.1 | 58.4 | 61.0 | 59.9 | 61.0 | 60.4 | 60.6 | 63.0 | 61.9 |
+| Euclidean | 66.3 | 69.8 | 70.3 | 71.6 | 71.4 | 71.5 | 72.3 | 72.0 | 71.0 | 72.1 |
+| Manhattan | 68.6 | 72.0 | 73.1 | 73.0 | 73.8 | 75.4 | 74.8 | **75.6** | 73.8 | 74.1 |
+| Cosine | 67.5 | 70.4 | 70.1 | 70.9 | 71.8 | 71.5 | 72.0 | 71.5 | 72.4 | 71.1 |
+| Chi-square | 52.3 | 55.4 | 57.4 | 57.3 | 59.4 | 61.0 | 60.8 | 61.6 | 61.4 | 62.3 |
 
-- **Manhattan tốt nhất**; cosine gần Euclidean; χ² kém rõ dù đã giữ histogram thô.
-- **Vote theo khoảng cách** nâng Manhattan khoảng 1–2 điểm CV so với vote đều (đỉnh 66.8% so với 65.1%).
-- **$k$ nhỏ kém rõ rệt.** $k=1$ thấp hơn đỉnh khoảng 7 điểm.
-- **Với Manhattan, đường gần như phẳng từ $k=11$ đến $k=19$**. CV chọn $k$ khác nhau giữa các seed vì các giá trị gần tương đương.
+- **Manhattan tốt nhất**; cosine gần Euclidean; χ² kém rõ.
+- **Vote theo khoảng cách** nâng Manhattan ~0.5 điểm CV so với vote đều (đỉnh 75.6% so với 75.1%).
+- **$k$ nhỏ kém rõ.** $k=1$ thấp hơn đỉnh khoảng 7 điểm.
+- **Với Manhattan, đỉnh quanh $k=11$–$15$**. CV chọn $k$ khác nhau giữa các seed vì các giá trị gần tương đương.
 
 ## Đọc ma trận nhầm lẫn
 
 ![Ma trận nhầm lẫn](confusion_matrix.png)
 
-`seed=42`, Manhattan, vote theo khoảng cách, $k=19$, accuracy 68.0%:
+`seed=42`, Manhattan, vote theo khoảng cách, $k=15$, accuracy 74.0%:
 
 | Giống | Đúng / 40 | Precision | Recall | F1 | Hay bị nhầm thành |
 |---|---:|---:|---:|---:|---|
-| Bombay | 32 | 82.1% | 80.0% | **81.0%** | Pug (5), Sphynx (1) |
-| Samoyed | 29 | 59.2% | 72.5% | 65.2% | Pug (5), Egyptian Mau (4) |
-| Sphynx | 23 | 82.1% | 57.5% | 67.6% | Samoyed (8), Egyptian Mau (6) |
-| Pug | 28 | 58.3% | 70.0% | 63.6% | Samoyed (7), Bombay (3) |
-| Egyptian Mau | 24 | 66.7% | 60.0% | 63.2% | Pug (7), Samoyed (4), Bombay (3) |
+| Bombay | 32 | 78.0% | 80.0% | **79.0%** | Pug (5), Sphynx (2) |
+| Samoyed | 33 | 71.7% | 82.5% | 76.7% | Pug (4), Bombay (2) |
+| Pug | 31 | 66.0% | 77.5% | 71.3% | Samoyed (3), Egyptian Mau (3) |
+| Sphynx | 26 | 81.2% | 65.0% | 72.2% | Samoyed (8), Egyptian Mau (4) |
+| Egyptian Mau | 26 | 76.5% | 65.0% | 70.3% | Pug (5), Bombay (5) |
 
 Giải thích:
 
-- **Bombay tốt nhất** nhờ lông đen tuyền cho $\mu_V$ thấp hẳn các giống khác. **Samoyed** và **Pug** có recall cao (70% và 67.5%) nhưng precision thấp hơn vì bị các giống khác "đổ" vào.
-- **Pug "hút" ảnh của các giống khác**: precision chỉ 50%. Mask Pug thường không đầy đủ (chỉ lấy mặt, hoặc dính nền), nên các vector Pug trải rộng trong không gian đặc trưng và trở thành láng giềng của nhiều ảnh lạ.
-- **Egyptian Mau yếu nhất** (recall 47.5%): hay bị nhầm thành Pug, Samoyed hoặc Bombay. Nét phân biệt chính của Mau là **đốm**, tức kết cấu, mà vector hiện tại không mô tả.
+- **Bombay / Samoyed / Pug** đều trên 31/40. LBP kéo Mau và Sphynx lên 26/40 (trước 24 và 23).
+- **Pug vẫn hút** một phần ảnh giống khác (precision 66%) vì mask thường chỉ còn mặt.
+- **Egyptian Mau và Sphynx** còn yếu: Mau thiếu đốm ổn định; Sphynx da lẫn nền sáng / nhầm Samoyed.
 - **Sphynx → Samoyed** (7 ảnh) và **Sphynx → Egyptian Mau** (6 ảnh): da hồng nhạt có S thấp, V cao, gần với lông trắng/xám; Sphynx cũng là giống có mask dính nền nhiều nhất (xem [02-tien-xu-ly-va-phan-doan.md](02-tien-xu-ly-va-phan-doan.md)), nên màu nền sáng lẫn vào đặc trưng.
 
 `python evaluate.py` ghi `test_predictions.csv` (mọi ảnh test của seed chi tiết) và `error_gallery.png` (tối đa 16 ảnh sai, overlay mask xanh). Gallery lấy ít nhất một ảnh cho các cặp trên, rồi thêm các lỗi còn lại; khoảng cách nhỏ nghĩa là láng giềng train gần dù nhãn sai.
@@ -111,22 +111,22 @@ python evaluate.py --features color
 
 | Đặc trưng | Số chiều | Accuracy test (10 seed) |
 |---|---:|---:|
-| Màu + hình học + LBP | 70 | 75.1% ± 2.3 |
+| **Màu + hình học + LBP (mặc định)** | 70 | **75.1% ± 2.3** |
 | Màu + hình học + Hu | 67 | 66.6% ± 2.4 |
-| **Màu + hình học (mặc định)** | 60 | **67.1% ± 1.7** |
+| Màu + hình học (không LBP) | 60 | 67.1% ± 1.7 |
 | Chỉ LBP | 10 | 64.3% ± 3.1 |
 | Chỉ màu | 55 | 63.7% ± 2.5 |
 | Hình học + Hu | 12 | 32.4% ± 2.4 |
 | Chỉ hình học | 5 | 31.1% ± 3.5 |
 | Chỉ Hu moments | 7 | 29.3% ± 0.8 |
 
-LBP (thí nghiệm ngoài đề) đo bằng cùng protocol; JSON: [`texture_ablation.json`](texture_ablation.json), [`texture_only_ablation.json`](texture_only_ablation.json). Thêm LBP vào mặc định tăng **8.0 điểm**, vượt ngưỡng ~3 điểm ở [06](06-huong-cai-thien.md). Mặc định **vẫn màu + hình học** vì đề bắt hai nhóm đó; bật LBP khi demo:
+LBP mặc định bật sau khi đo +8.0 điểm (vượt ngưỡng ~3 điểm ở [06](06-huong-cai-thien.md)). JSON cũ: [`texture_ablation.json`](texture_ablation.json). So với chỉ màu+hình:
 
 ```bash
-python evaluate.py --features color,geometry,texture
+python evaluate.py --features color,geometry
 ```
 
-`seed=42` với LBP: Manhattan, vote khoảng cách, $k=15$, test 74.0%. Egyptian Mau 26/40 (trước 24/40); Pug/Samoyed/Sphynx cũng tăng.
+`seed=42`: Manhattan, vote khoảng cách, $k=15$, test 74.0% (52/200 sai, trước 64). Egyptian Mau 26/40; Sphynx 26/40.
 
 Kết luận:
 

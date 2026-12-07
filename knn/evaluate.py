@@ -21,9 +21,9 @@ from config import (
 from dataset import load_or_extract
 from features import (
     FEATURE_GROUPS,
+    display_views,
     histogram_mask,
     load_bgr,
-    overlay_mask,
     segment_pet,
     select_feature_groups,
 )
@@ -140,8 +140,9 @@ def _gallery_image(rel_path):
     abs_path = Path(ROOT_DIR) / rel_path
     bgr = load_bgr(str(abs_path))
     try:
-        img, mask = segment_pet(bgr)
-        return cv2.cvtColor(overlay_mask(img, mask), cv2.COLOR_BGR2RGB)
+        _processed, mask = segment_pet(bgr)
+        _orig, preview = display_views(bgr, mask, max_side=280)
+        return cv2.cvtColor(preview, cv2.COLOR_BGR2RGB)
     except Exception:
         return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
 

@@ -14,10 +14,39 @@ Trừ khi ghi khác, accuracy là accuracy trên tập test, trung bình ± đ�
 | PR #3, #5 (23/11) | 61.1% ± 2.8 | 0.716 | Chỉ thêm công cụ đo và ghi lại thử nghiệm |
 | PR #7 (23/11) | 65.4% ± 2.1 | 0.716 | Histogram HSV mịn hơn (16/16/16) |
 | PR #8 (23/11) | 66.6% ± 2.9 | 0.716 | Vote theo khoảng cách; khảo sát cosine / χ² |
-| PR #9 (23/11) | **67.1% ± 1.7** | 0.716 | H chỉ trên pixel có màu + tỷ lệ không màu |
-| Oracle (tham khảo) | 72.5% ± 2.0 | 1.0 | Đặc trưng tính trên trimap, tức phân đoạn hoàn hảo; không thuộc pipeline |
+| PR #9 (23/11) | 67.1% ± 1.7 | 0.716 | H chỉ trên pixel có màu + tỷ lệ không màu |
+| LBP mặc định (03/12) | **75.1% ± 2.3** | 0.716 | Màu + hình học + LBP; $k=15$ seed 42 |
+| Oracle (tham khảo) | 72.5% ± 2.0 | 1.0 | Đặc trưng tính trên trimap, không LBP; không thuộc pipeline |
 
 ## [Chưa phát hành]
+
+## 2026-12-03 — Mở ảnh trên luồng nền
+
+PR [#27](https://github.com/imxyanua/pet-classifier-knn/pull/27).
+
+**Sửa**
+- Mở ảnh / ảnh mẫu chạy GrabCut trên luồng nền; cửa sổ không đơ khi chọn file.
+- Tab Nhận dạng / Đánh giá dùng `pack` (fill/expand) trong CTkTabview để khung không bị co và che biểu đồ.
+
+## 2026-12-03 — Bật LBP mặc định
+
+PR [#26](https://github.com/imxyanua/pet-classifier-knn/pull/26).
+
+**Thay đổi**
+- `DEFAULT_FEATURE_GROUPS = color, geometry, texture` (70 chiều); GUI checkbox LBP mặc định bật; $k=15$.
+- Accuracy chính thức **75.1% ± 2.3** (trước 67.1% ± 1.7). `seed=42`: 74.0%, 52/200 sai.
+- Tắt LBP: `--features color,geometry` hoặc bỏ tick trên app.
+- Tab Đánh giá: cuộn được, biểu đồ xếp dọc trong khung cố định (không bị che).
+
+## 2026-12-03 — Ảnh phân đoạn sắc nét, bớt chèn layout
+
+PR [#25](https://github.com/imxyanua/pet-classifier-knn/pull/25).
+
+**Sửa**
+- Ảnh gốc / mask trên GUI (và gallery) vẽ từ ảnh gốc phóng nét; mask phóng `INTER_NEAREST` + viền contour. Không còn phóng bản 192px đã Gaussian.
+- Sidebar hẹp hơn, bỏ textbox trùng láng giềng, thẻ ảnh co theo khung để không che nội dung.
+
+Không đổi pipeline / accuracy.
 
 ## 2026-12-03 — Làm lại giao diện app
 

@@ -16,9 +16,10 @@ from config import (
 
 def test_cv_defaults_match_seed_42_summary():
     assert DEFAULT_K in K_CHOICES
-    assert DEFAULT_K == 19
+    assert DEFAULT_K == 15
     assert DEFAULT_METRIC == "manhattan"
     assert DEFAULT_VOTE == "distance"
+    assert "texture" in DEFAULT_FEATURE_GROUPS
     assert display_name(METRIC_LABELS, DEFAULT_METRIC) == "Manhattan"
     assert display_name(VOTE_LABELS, DEFAULT_VOTE) == "Theo khoảng cách"
 
@@ -34,10 +35,10 @@ def test_snap_k_to_survey_grid():
     assert snap_k(20) == 19
 
 
-def test_active_feature_groups_texture_is_opt_in():
-    assert active_feature_groups() == list(DEFAULT_FEATURE_GROUPS)
-    assert "texture" not in active_feature_groups(False)
-    assert active_feature_groups(True) == list(DEFAULT_FEATURE_GROUPS) + ["texture"]
+def test_active_feature_groups_can_drop_texture():
+    assert active_feature_groups() == ["color", "geometry", "texture"]
+    assert active_feature_groups(True) == ["color", "geometry", "texture"]
+    assert active_feature_groups(False) == ["color", "geometry"]
 
 
 def test_display_name_unknown_raises():
